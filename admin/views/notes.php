@@ -47,7 +47,7 @@ $srcPill = ['web' => 'blue', 'android' => 'green', 'ios' => 'amber'];
                         <td><?= $n['category'] !== '' ? '<span class="ad-pill">' . e($n['category']) . '</span>' : '<span class="ad-muted">—</span>' ?></td>
                         <td><span class="ad-pill <?= $srcPill[$n['source']] ?? '' ?>"><?= e(PlanStore::SOURCES[$n['source']] ?? $n['source']) ?></span></td>
                         <td><?php if (!empty($n['user_email'])): ?><a href="<?= e(url('/admin/app-users/' . $n['user_id'])) ?>"><?= e($n['user_email']) ?></a><?php else: ?><a href="<?= e($link(['device' => $n['owner'], 'page' => null])) ?>" title="Show this device's notes"><code><?= e(substr((string) $n['owner'], 0, 8)) ?>…</code></a><?php endif; ?></td>
-                        <td class="num ad-muted" style="white-space:nowrap"><?= e(fmt_date($n['note_time'] !== '' ? $n['note_time'] : $n['synced_at'])) ?></td>
+                        <td class="num ad-muted" style="white-space:nowrap"><?= AdminApp::time($n['note_time'] !== '' ? $n['note_time'] : $n['synced_at']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

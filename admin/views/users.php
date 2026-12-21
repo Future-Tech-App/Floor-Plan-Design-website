@@ -10,8 +10,8 @@ $err = static fn (string $k) => isset($errors[$k]) ? '<em class="ad-err">' . e($
             <?php foreach ($admins as $a): ?>
                 <tr>
                     <td><strong><?= e($a['username']) ?></strong> <?= (int) $a['id'] === $me ? '<span class="ad-pill blue">You</span>' : '' ?></td>
-                    <td class="ad-muted"><?= e(fmt_date($a['created_at'])) ?></td>
-                    <td class="ad-muted"><?= $a['last_login_at'] ? e(fmt_date($a['last_login_at'])) : 'Never' ?></td>
+                    <td class="ad-muted"><?= AdminApp::time($a['created_at']) ?></td>
+                    <td class="ad-muted"><?= $a['last_login_at'] ? AdminApp::time($a['last_login_at']) : 'Never' ?></td>
                     <td class="num">
                         <?php if ((int) $a['id'] !== $me): ?>
                             <form method="post" action="<?= e(url('/admin/users')) ?>">

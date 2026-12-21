@@ -638,7 +638,8 @@ final class AdminApp
 
     private static function versions(): void
     {
-        $valid = static fn (string $v): bool => $v === '' || (bool) preg_match('/^\d+(\.\d+){0,2}$/', $v);
+        // Only the latest version may carry a build number (3.0.2+32); the update rules compare x.y.z.
+        $valid = static fn (string $v, bool $build): bool => $v === '' || (bool) preg_match('/^\d+(\.\d+){0,2}' . ($build ? '(\+\d+)?' : '') . '$/', $v);
         $errors = [];
         if (is_post()) {
             csrf_verify();
@@ -650,8 +651,9 @@ final class AdminApp
                 'force_update_blocked_versions' => implode(',', array_filter(array_map('trim', explode(',', input('force_update_blocked_versions'))))),
             ];
             foreach (['latest_version', 'force_update_min_version', 'optional_update_version'] as $key) {
-                if (!$valid($values[$key])) {
-                    $errors[$key] = 'Use a version like 3.0.2 (numbers and dots only).';
+                $build = $key === 'latest_version';
+                if (!$valid($values[$key], $build)) {
+                    $errors[$key] = $build ? 'Use a version like 3.0.2 or 3.0.2+32.' : 'Use a version like 3.0.2 (numbers and dots only).';
                 }
             }
             foreach (explode(',', $values['force_update_blocked_versions']) as $v) {
@@ -861,6 +863,16 @@ final class AdminApp
 
     /* ================================================================ view helpers */
 
+    /** Escaped <time> tag for a stored UTC date. admin.js rewrites it in the viewer's own time zone. */
+    public static function time(?string $utc): string
+    {
+        $ts = $utc ? strtotime($utc . ' UTC') : false;
+        if ($ts === false) {
+            return e((string) $utc);
+        }
+        return '<time datetime="' . gmdate('Y-m-d\TH:i:s\Z', $ts) . '">' . gmdate('M j, Y g:i A', $ts) . ' UTC</time>';
+    }
+
     public static function bytes(int $n): string
     {
         return $n >= 1048576 ? round($n / 1048576, 1) . ' MB' : ($n >= 1024 ? round($n / 1024) . ' KB' : $n . ' B');
@@ -881,17 +893,22 @@ final class AdminApp
             }
         }
         $max = max(1, ...$totals);
-        $nice = (int) (10 ** floor(log10($max)));
-        $max = (int) (ceil($max / $nice) * $nice);
+        // Whole-number grid steps (1, 2, 5, 10, 20, 50 …), at most four of them.
+        $step = 1;
+        for ($i = 0; $step * 4 < $max; $i++) {
+            $step = [1, 2, 5][$i % 3] * 10 ** intdiv($i, 3);
+        }
+        $lines = (int) ceil($max / $step);
+        $max = $lines * $step;
         $padL = 38;
         $padB = 24;
         $plotH = $height - $padB - 8;
         $bw = ($w - $padL) / $n;
         $svg = '<svg class="chart" viewBox="0 0 ' . $w . ' ' . $height . '" role="img" aria-label="Bar chart">';
-        for ($g = 0; $g <= 4; $g++) {
-            $y = 8 + $plotH - $plotH * $g / 4;
+        for ($g = 0; $g <= $lines; $g++) {
+            $y = 8 + $plotH - $plotH * $g / $lines;
             $svg .= '<line class="grid" x1="' . $padL . '" x2="' . $w . '" y1="' . $y . '" y2="' . $y . '"/>'
-                . '<text class="axis" x="' . ($padL - 8) . '" y="' . ($y + 4) . '" text-anchor="end">' . (int) round($max * $g / 4) . '</text>';
+                . '<text class="axis" x="' . ($padL - 8) . '" y="' . ($y + 4) . '" text-anchor="end">' . $g * $step . '</text>';
         }
         $base = array_fill(0, $n, 0);
         foreach ($series as $s) {

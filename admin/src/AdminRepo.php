@@ -102,7 +102,7 @@ final class AdminRepo
             ['from' => '-' . $days . ' days']
         )->fetch();
         $total = (int) $r['total'];
-        return ['total' => $total, 'ok' => (int) $r['ok'], 'err' => $total - (int) $r['ok'], 'rate' => $total ? round((int) $r['ok'] / $total * 100) : 100];
+        return ['total' => $total, 'ok' => (int) $r['ok'], 'err' => $total - (int) $r['ok'], 'rate' => $total ? round((int) $r['ok'] / $total * 100) : null];
     }
 
     public static function aiStatuses(int $days): array

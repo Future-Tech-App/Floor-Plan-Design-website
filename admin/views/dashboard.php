@@ -17,7 +17,7 @@ $maxTop = max(1, ...array_map(static fn ($r) => (int) $r['views'], $topPages ?: 
     </a>
     <a class="ad-card ad-stat" href="<?= e(url('/admin/ai')) ?>" style="text-decoration:none">
         <span class="ad-stat-ic purple"><?= icon('sparkles') ?></span>
-        <span><small>AI requests · 7 days</small><strong><?= number_format($ai['total']) ?></strong><em class="<?= $ai['rate'] >= 90 ? 'up' : 'down' ?>"><?= $ai['rate'] ?>% successful</em></span>
+        <span><small>AI requests · 7 days</small><strong><?= number_format($ai['total']) ?></strong><?php if ($ai['rate'] === null): ?><em class="ad-muted">No requests yet</em><?php else: ?><em class="<?= $ai['rate'] >= 90 ? 'up' : 'down' ?>"><?= $ai['rate'] ?>% successful</em><?php endif; ?></span>
     </a>
 </div>
 
@@ -47,7 +47,7 @@ $maxTop = max(1, ...array_map(static fn ($r) => (int) $r['views'], $topPages ?: 
                     <tr class="<?= $m['is_read'] ? '' : 'is-unread' ?>">
                         <td><a href="<?= e(url('/admin/messages/' . $m['id'])) ?>"><?= e($m['name']) ?></a><br><span class="ad-muted"><?= e($m['email']) ?></span></td>
                         <td><span class="ad-pill <?= $m['is_read'] ? '' : 'blue' ?>"><?= e($m['subject']) ?></span></td>
-                        <td class="num ad-muted"><?= e(fmt_date($m['created_at'])) ?></td>
+                        <td class="num ad-muted"><?= AdminApp::time($m['created_at']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody></table></div>
@@ -82,7 +82,7 @@ $maxTop = max(1, ...array_map(static fn ($r) => (int) $r['views'], $topPages ?: 
                     <td><span class="ad-pill"><?= e(PlanStore::SOURCES[$p['source']] ?? $p['source']) ?></span></td>
                     <td class="num"><?= (int) $p['rooms'] ?> rooms</td>
                     <td class="num"><?= $p['area_m2'] > 0 ? number_format((float) $p['area_m2'], 1) . ' m²' : '—' ?></td>
-                    <td class="num ad-muted"><?= e(fmt_date($p['updated_at'])) ?></td>
+                    <td class="num ad-muted"><?= AdminApp::time($p['updated_at']) ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody></table></div>

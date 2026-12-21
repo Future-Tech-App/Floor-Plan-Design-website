@@ -13,7 +13,7 @@
                             <td><a href="<?= e(url('/admin/plans/' . $p['id'])) ?>"><strong><?= e($p['name']) ?></strong></a></td>
                             <td class="num"><?= (int) $p['rooms'] ?></td>
                             <td class="num"><?= $p['area_m2'] > 0 ? number_format((float) $p['area_m2'], 1) . ' m²' : '—' ?></td>
-                            <td class="num ad-muted" style="white-space:nowrap"><?= e(fmt_date($p['updated_at'])) ?></td>
+                            <td class="num ad-muted" style="white-space:nowrap"><?= AdminApp::time($p['updated_at']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -32,7 +32,7 @@
                     <?php foreach ($notes as $n): ?>
                         <tr>
                             <td><a href="<?= e(url('/admin/notes/' . $n['id'])) ?>"><strong><?= e($n['title'] !== '' ? $n['title'] : 'Untitled') ?></strong></a><br><span class="ad-muted" style="font-size:12px"><?= e(mb_substr((string) $n['excerpt'], 0, 120)) ?></span></td>
-                            <td class="num ad-muted" style="white-space:nowrap"><?= e(fmt_date($n['note_time'] !== '' ? $n['note_time'] : $n['synced_at'])) ?></td>
+                            <td class="num ad-muted" style="white-space:nowrap"><?= AdminApp::time($n['note_time'] !== '' ? $n['note_time'] : $n['synced_at']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -51,8 +51,8 @@
             </div>
             <dl class="ad-msg-meta">
                 <dt>Signs in with</dt><dd>Google</dd>
-                <dt>Joined</dt><dd><?= e(fmt_date($user['created_at'])) ?></dd>
-                <dt>Last sign-in</dt><dd><?= $user['last_login_at'] ? e(fmt_date($user['last_login_at'])) : '—' ?></dd>
+                <dt>Joined</dt><dd><?= AdminApp::time($user['created_at']) ?></dd>
+                <dt>Last sign-in</dt><dd><?= $user['last_login_at'] ? AdminApp::time($user['last_login_at']) : '—' ?></dd>
                 <dt>Signed in on</dt><dd><?= (int) $user['sessions'] ?> device<?= (int) $user['sessions'] === 1 ? '' : 's' ?></dd>
             </dl>
         </div>

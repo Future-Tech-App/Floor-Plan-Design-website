@@ -9,7 +9,7 @@ $reply = 'mailto:' . rawurlencode($msg['email']) . '?subject=' . rawurlencode('R
 </div>
 <div class="ad-grid ad-grid-main">
     <section class="ad-card">
-        <div class="ad-card-head"><h2><?= e($msg['subject']) ?></h2><span class="ad-muted"><?= e(fmt_date($msg['created_at'])) ?></span></div>
+        <div class="ad-card-head"><h2><?= e($msg['subject']) ?></h2><span class="ad-muted"><?= AdminApp::time($msg['created_at']) ?></span></div>
         <div class="ad-card-body"><pre class="ad-msg-body"><?= e($msg['message']) ?></pre></div>
         <div class="ad-form-foot">
             <a class="ad-btn ad-btn-primary" href="<?= e($reply) ?>"><?= icon('mail') ?> Reply by email</a>
@@ -27,7 +27,7 @@ $reply = 'mailto:' . rawurlencode($msg['email']) . '?subject=' . rawurlencode('R
                 <dt>Name</dt><dd><?= e($msg['name']) ?></dd>
                 <dt>Email</dt><dd><a href="mailto:<?= e($msg['email']) ?>"><?= e($msg['email']) ?></a></dd>
                 <dt>Topic</dt><dd><?= e($msg['subject']) ?></dd>
-                <dt>Received</dt><dd><?= e(fmt_date($msg['created_at'])) ?> (UTC)</dd>
+                <dt>Received</dt><dd><?= AdminApp::time($msg['created_at']) ?></dd>
                 <dt>IP</dt><dd><?= e(AdminRepo::maskIp((string) $msg['ip'])) ?></dd>
                 <dt>Browser</dt><dd class="ad-muted" style="font-size:12.5px"><?= e(mb_strimwidth((string) $msg['user_agent'], 0, 160, '…')) ?></dd>
             </dl>

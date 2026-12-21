@@ -174,16 +174,6 @@ function site_context(): array
     return $context;
 }
 
-/** Short, readable date for admin tables. */
-function fmt_date(?string $utc): string
-{
-    if (!$utc) {
-        return '';
-    }
-    $ts = strtotime($utc . ' UTC');
-    return $ts === false ? $utc : date('M j, Y g:i A', $ts);
-}
-
 /** Small banner set in Admin → Site settings (shown on the website and web app). */
 function announcement_bar(array $site): string
 {

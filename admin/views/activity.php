@@ -20,7 +20,7 @@ $labels = [
             <tbody>
             <?php foreach ($items as $it): [$label, $tone] = $labels[$it['action']] ?? [$it['action'], '']; ?>
                 <tr>
-                    <td class="ad-muted" style="white-space:nowrap"><?= e(fmt_date($it['created_at'])) ?></td>
+                    <td class="ad-muted" style="white-space:nowrap"><?= AdminApp::time($it['created_at']) ?></td>
                     <td><strong><?= e($it['admin']) ?></strong></td>
                     <td><span class="ad-pill <?= e($tone) ?>"><?= e($label) ?></span></td>
                     <td class="ad-muted"><?= e($it['details']) ?></td>

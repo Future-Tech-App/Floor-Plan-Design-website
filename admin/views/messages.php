@@ -36,7 +36,7 @@ $q = static fn (array $extra) => url('/admin/messages') . '?' . http_build_query
                         <td><a href="<?= e(url('/admin/messages/' . $m['id'])) ?>"><?= e($m['name']) ?></a><br><span class="ad-muted"><?= e($m['email']) ?></span></td>
                         <td><span class="ad-pill <?= $m['is_read'] ? '' : 'blue' ?>"><?= e($m['subject']) ?></span></td>
                         <td><a href="<?= e(url('/admin/messages/' . $m['id'])) ?>" class="ad-trunc" style="color:inherit"><?= e(mb_strimwidth($m['message'], 0, 140, '…')) ?></a></td>
-                        <td class="num ad-muted" style="white-space:nowrap"><?= e(fmt_date($m['created_at'])) ?></td>
+                        <td class="num ad-muted" style="white-space:nowrap"><?= AdminApp::time($m['created_at']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

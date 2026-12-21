@@ -6,7 +6,7 @@ $statusLabel = static fn (int $s): string => match (true) { $s === 200 => 'OK', 
 <?php endif; ?>
 <div class="ad-grid ad-grid-4 ad-mb">
     <div class="ad-card ad-stat"><span class="ad-stat-ic purple"><?= icon('sparkles') ?></span><span><small>Requests · 7 days</small><strong><?= number_format($totals7['total']) ?></strong><em class="ad-muted"><?= number_format($totals30['total']) ?> in 30 days</em></span></div>
-    <div class="ad-card ad-stat"><span class="ad-stat-ic green"><?= icon('check') ?></span><span><small>Success rate · 7 days</small><strong><?= $totals7['rate'] ?>%</strong><em class="ad-muted"><?= number_format($totals7['ok']) ?> successful</em></span></div>
+    <div class="ad-card ad-stat"><span class="ad-stat-ic green"><?= icon('check') ?></span><span><small>Success rate · 7 days</small><strong><?= $totals7['rate'] === null ? '—' : $totals7['rate'] . '%' ?></strong><em class="ad-muted"><?= number_format($totals7['ok']) ?> successful</em></span></div>
     <div class="ad-card ad-stat"><span class="ad-stat-ic amber"><?= icon('help') ?></span><span><small>Errors · 7 days</small><strong><?= number_format($totals7['err']) ?></strong><em class="ad-muted">Upstream or limit errors</em></span></div>
     <div class="ad-card ad-stat"><span class="ad-stat-ic"><?= icon('shield') ?></span><span><small>Limit per visitor</small><strong><?= $limit ?>/h</strong><em class="<?= $enabled ? 'up' : 'down' ?>"><?= $enabled ? 'AI tools are on' : 'AI tools are off' ?></em></span></div>
 </div>
@@ -44,7 +44,7 @@ $statusLabel = static fn (int $s): string => match (true) { $s === 200 => 'OK', 
         <?php if ($ips): ?>
             <table class="ad-table"><tbody>
             <?php foreach ($ips as $r): ?>
-                <tr><td><code><?= e($r['ip']) ?></code><br><span class="ad-muted" style="font-size:12px">Last: <?= e(fmt_date($r['last'])) ?></span></td><td class="num"><?= number_format((int) $r['n']) ?></td></tr>
+                <tr><td><code><?= e($r['ip']) ?></code><br><span class="ad-muted" style="font-size:12px">Last: <?= AdminApp::time($r['last']) ?></span></td><td class="num"><?= number_format((int) $r['n']) ?></td></tr>
             <?php endforeach; ?>
             </tbody></table>
         <?php else: ?><p class="ad-empty">No AI requests in the last 7 days.</p><?php endif; ?>

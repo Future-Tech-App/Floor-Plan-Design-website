@@ -27,9 +27,9 @@ $avatar = static fn (array $u): string => $u['picture'] !== ''
                     <td><a class="ad-person" href="<?= e(url('/admin/app-users/' . $u['id'])) ?>"><?= $avatar($u) ?><span><strong><?= e($u['name'] ?: $u['email']) ?></strong><br><span class="ad-muted" style="font-size:12px"><?= e($u['email']) ?></span></span></a></td>
                     <td class="num"><?= (int) $u['plans'] ? '<a href="' . e(url('/admin/plans?user=' . $u['id'])) . '">' . (int) $u['plans'] . '</a>' : '0' ?></td>
                     <td class="num"><?= (int) $u['notes'] ? '<a href="' . e(url('/admin/notes?user=' . $u['id'])) . '">' . (int) $u['notes'] . '</a>' : '0' ?></td>
-                    <td class="num ad-muted" style="white-space:nowrap"><?= $u['last_save'] ? e(fmt_date($u['last_save'])) : '—' ?></td>
-                    <td class="num ad-muted" style="white-space:nowrap"><?= $u['last_login_at'] ? e(fmt_date($u['last_login_at'])) : '—' ?></td>
-                    <td class="num ad-muted" style="white-space:nowrap"><?= e(fmt_date($u['created_at'])) ?></td>
+                    <td class="num ad-muted" style="white-space:nowrap"><?= $u['last_save'] ? AdminApp::time($u['last_save']) : '—' ?></td>
+                    <td class="num ad-muted" style="white-space:nowrap"><?= $u['last_login_at'] ? AdminApp::time($u['last_login_at']) : '—' ?></td>
+                    <td class="num ad-muted" style="white-space:nowrap"><?= AdminApp::time($u['created_at']) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

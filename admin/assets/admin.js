@@ -20,6 +20,14 @@
         form.querySelectorAll('[data-bulk]').forEach(function (b) { b.disabled = !n; });
     }
 
+    // Show dates in the viewer's own time zone; the UTC time stays as the tooltip.
+    document.querySelectorAll('time[datetime]').forEach(function (t) {
+        var d = new Date(t.getAttribute('datetime'));
+        if (isNaN(d)) return;
+        t.title = t.textContent;
+        t.textContent = d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    });
+
     // Confirm destructive actions.
     document.addEventListener('submit', function (e) {
         var btn = e.submitter, msg = (btn && btn.getAttribute('data-confirm')) || e.target.getAttribute('data-confirm');

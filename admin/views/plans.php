@@ -48,7 +48,7 @@ $srcPill = ['web' => 'blue', 'android' => 'green', 'ios' => 'amber'];
                         <td class="num"><?= (int) $p['rooms'] ?></td>
                         <td class="num"><?= $p['area_m2'] > 0 ? number_format((float) $p['area_m2'], 1) . ' m²' : '—' ?></td>
                         <td class="num ad-muted"><?= e(AdminApp::bytes((int) $p['size'])) ?></td>
-                        <td class="num ad-muted" style="white-space:nowrap"><?= e(fmt_date($p['updated_at'])) ?></td>
+                        <td class="num ad-muted" style="white-space:nowrap"><?= AdminApp::time($p['updated_at']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
