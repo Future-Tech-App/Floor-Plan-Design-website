@@ -4,11 +4,14 @@ declare(strict_types=1);
 /**
  * Plans saved from the web app (/app) and the Android/iOS apps.
  *
- * Two JSON formats are stored as sent:
+ * Three JSON formats are stored as sent:
  *  - web: {name, walls:[{x1,y1,x2,y2,t}], rooms:[{pts:[{x,y}], name, color}], openings:[…], items:[…]}
  *  - app: {name, floors:[{name, elements:[{type:'wall', start:{x,y}, end:{x,y}, thickness},
  *          {type:'room', vertices:[{x,y}], name, floorColor}, {type:'door'|'window', position, width, angle},
  *          {type:'furniture', position, width, depth, rotation, modelName}, …]}]}
+ *  - native Android: {name, floors:[{name, walls:[{id, start, end, thicknessCm}], rooms:[{id, corners:[{x,y}],
+ *          name, floorColorArgb}], openings:[{type, wallId | roomId + edgeIndex, positionRatio, widthCm}],
+ *          furniture:[{center, widthCm, depthCm, rotationDegrees}]}]}
  * All lengths are centimetres.
  */
 final class PlanStore
@@ -150,6 +153,9 @@ final class PlanStore
         $g = ['walls' => [], 'rooms' => [], 'doors' => [], 'windows' => [], 'items' => []];
         if (isset($plan['floors']) && is_array($plan['floors'])) {
             $floor = $plan['floors'][$floorIndex] ?? $plan['floors'][0] ?? [];
+            if (is_array($floor) && !isset($floor['elements'])) {
+                return self::nativeAndroidFloor($floor, $g);
+            }
             foreach ((array) ($floor['elements'] ?? []) as $el) {
                 if (!is_array($el)) {
                     continue;
@@ -200,6 +206,52 @@ final class PlanStore
         return $g;
     }
 
+    /** One floor of a plan saved by the native Android app (see the format notes above). */
+    private static function nativeAndroidFloor(array $floor, array $g): array
+    {
+        $pt = static fn (mixed $p): ?array => is_array($p) && isset($p['x'], $p['y']) ? [(float) $p['x'], (float) $p['y']] : null;
+        $list = static fn (string $key): array => array_filter((array) ($floor[$key] ?? []), 'is_array');
+        $walls = [];
+        foreach ($list('walls') as $w) {
+            $a = $pt($w['start'] ?? null);
+            $b = $pt($w['end'] ?? null);
+            if ($a && $b) {
+                $walls[(string) ($w['id'] ?? '')] = [$a, $b];
+                $g['walls'][] = [$a[0], $a[1], $b[0], $b[1], (float) ($w['thicknessCm'] ?? 15)];
+            }
+        }
+        $rooms = [];
+        foreach ($list('rooms') as $r) {
+            $pts = array_values(array_filter(array_map($pt, (array) ($r['corners'] ?? []))));
+            if (count($pts) >= 3) {
+                $rooms[(string) ($r['id'] ?? '')] = $pts;
+                $g['rooms'][] = ['pts' => $pts, 'name' => (string) ($r['name'] ?? ''), 'color' => self::argbOnWhite($r['floorColorArgb'] ?? null)];
+            }
+        }
+        foreach ($list('openings') as $o) {
+            // On a wall, or on one edge of a room drawn without walls.
+            $line = $walls[(string) ($o['wallId'] ?? '')] ?? null;
+            $pts = $rooms[(string) ($o['roomId'] ?? '')] ?? null;
+            if ($pts !== null) {
+                $i = abs((int) ($o['edgeIndex'] ?? 0)) % count($pts);
+                $line = [$pts[$i], $pts[($i + 1) % count($pts)]];
+            }
+            if ($line === null) {
+                continue;
+            }
+            [[$x1, $y1], [$x2, $y2]] = $line;
+            $t = (float) ($o['positionRatio'] ?? .5);
+            $kind = stripos((string) ($o['type'] ?? ''), 'window') !== false ? 'windows' : 'doors';
+            $g[$kind][] = [$x1 + ($x2 - $x1) * $t, $y1 + ($y2 - $y1) * $t, (float) ($o['widthCm'] ?? 80), rad2deg(atan2($y2 - $y1, $x2 - $x1))];
+        }
+        foreach ($list('furniture') as $f) {
+            if ($c = $pt($f['center'] ?? null)) {
+                $g['items'][] = [$c[0], $c[1], (float) ($f['widthCm'] ?? 50), (float) ($f['depthCm'] ?? 50), (float) ($f['rotationDegrees'] ?? 0)];
+            }
+        }
+        return $g;
+    }
+
     public static function summary(array $plan): array
     {
         $floors = isset($plan['floors']) && is_array($plan['floors']) ? max(1, count($plan['floors'])) : 1;
@@ -227,6 +279,18 @@ final class PlanStore
             $a += $x1 * $y2 - $x2 * $y1;
         }
         return abs($a) / 2;
+    }
+
+    /** #rrggbb of an ARGB colour drawn on white (Android's default floor colour is mostly transparent). */
+    private static function argbOnWhite(mixed $v): string
+    {
+        if (!is_numeric($v)) {
+            return '#e3f2fd';
+        }
+        $v = (int) $v;
+        $a = (($v >> 24) & 0xFF) / 255;
+        $mix = static fn (int $shift): int => (int) round((($v >> $shift) & 0xFF) * $a + 255 * (1 - $a));
+        return sprintf('#%02x%02x%02x', $mix(16), $mix(8), $mix(0));
     }
 
     private static function argb(mixed $v): string

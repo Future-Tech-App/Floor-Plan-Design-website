@@ -7,6 +7,7 @@ $err = static fn (string $k) => isset($errors[$k]) ? '<em class="ad-err">' . e($
         <div class="ad-card-head"><h2>Announcement banner</h2><span class="ad-muted">A slim bar at the top of the website and web app</span></div>
         <div class="ad-card-body ad-form">
             <label class="ad-check"><input type="checkbox" name="announce_enabled" value="1" <?= $values['announce_enabled'] === '1' ? 'checked' : '' ?>><span>Show the banner<small>Visitors can close it; it reappears when you change the text.</small></span></label>
+            <label class="ad-check"><input type="checkbox" name="announce_apps" value="1" <?= $values['announce_apps'] === '1' ? 'checked' : '' ?>><span>Also show in the mobile apps<small>Shown once to each user, the next time they open the app. The banner above must be on.</small></span></label>
             <div class="ad-form-grid">
                 <label class="ad-field"><span>Text</span><input name="announce_text" maxlength="200" value="<?= e($values['announce_text']) ?>" placeholder="New: walk through your plan in 3D!"><?= $err('announce_text') ?></label>
                 <label class="ad-field"><span>Link (optional)</span><input name="announce_link" value="<?= e($values['announce_link']) ?>" placeholder="/app/ai or https://…"><?= $err('announce_link') ?></label>

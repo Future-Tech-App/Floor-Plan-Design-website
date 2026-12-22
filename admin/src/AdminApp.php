@@ -636,6 +636,8 @@ final class AdminApp
 
     /* ================================================================ app versions */
 
+    private const APP_PLATFORMS = ['android' => 'Android', 'ios' => 'iPhone and iPad'];
+
     private static function versions(): void
     {
         // Only the latest version may carry a build number (3.0.2+32); the update rules compare x.y.z.
@@ -646,27 +648,31 @@ final class AdminApp
             $values = [
                 'latest_version'                => input('latest_version'),
                 'force_update_enabled'          => isset($_POST['force_update_enabled']) ? '1' : '0',
-                'force_update_min_version'      => input('force_update_min_version'),
-                'optional_update_version'       => input('optional_update_version'),
-                'force_update_blocked_versions' => implode(',', array_filter(array_map('trim', explode(',', input('force_update_blocked_versions'))))),
             ];
-            foreach (['latest_version', 'force_update_min_version', 'optional_update_version'] as $key) {
-                $build = $key === 'latest_version';
-                if (!$valid($values[$key], $build)) {
-                    $errors[$key] = $build ? 'Use a version like 3.0.2 or 3.0.2+32.' : 'Use a version like 3.0.2 (numbers and dots only).';
-                }
+            if (!$valid($values['latest_version'], true)) {
+                $errors['latest_version'] = 'Use a version like 3.0.2 or 3.0.2+32.';
             }
-            foreach (explode(',', $values['force_update_blocked_versions']) as $v) {
-                if ($v !== '' && !preg_match('/^\d+(\.\d+){0,2}(\+\d+)?$/', $v)) {
-                    $errors['force_update_blocked_versions'] = 'Blocked versions must be comma-separated, e.g. 3.0.0,3.0.1+31';
+            foreach (array_keys(self::APP_PLATFORMS) as $p) {
+                foreach (['force_update_min_version_' . $p, 'optional_update_version_' . $p] as $key) {
+                    $values[$key] = input($key);
+                    if (!$valid($values[$key], false)) {
+                        $errors[$key] = 'Use a version like 3.0.2 (numbers and dots only).';
+                    }
+                }
+                $key = 'force_update_blocked_versions_' . $p;
+                $values[$key] = implode(',', array_filter(array_map('trim', explode(',', input($key)))));
+                foreach (explode(',', $values[$key]) as $v) {
+                    if (!$valid($v, true)) {
+                        $errors[$key] = 'Blocked versions must be comma-separated, e.g. 3.0.0,3.0.1+31';
+                    }
                 }
             }
             if ($errors === []) {
                 foreach ($values as $key => $value) {
                     Repository::setSetting($key, $value);
                 }
-                AdminRepo::log('versions-save', 'latest=' . $values['latest_version'] . ', min=' . $values['force_update_min_version']);
-                flash('success', 'Saved. The version API uses the new rules immediately.');
+                AdminRepo::log('versions-save', 'latest=' . $values['latest_version'] . ', min android=' . $values['force_update_min_version_android'] . ', min ios=' . $values['force_update_min_version_ios']);
+                flash('success', 'Saved. The apps follow the new rules the next time they start.');
                 redirect('/admin/versions');
             }
             flash('error', 'Not saved. Please fix the highlighted fields.');
@@ -675,16 +681,18 @@ final class AdminApp
         $values = [
             'latest_version'                => $s['latest_version'] ?? (string) config('app_version'),
             'force_update_enabled'          => $s['force_update_enabled'] ?? '1',
-            'force_update_min_version'      => $s['force_update_min_version'] ?? '0.0.0',
-            'optional_update_version'       => $s['optional_update_version'] ?? '0.0.0',
-            'force_update_blocked_versions' => $s['force_update_blocked_versions'] ?? '',
         ];
+        foreach (array_keys(self::APP_PLATFORMS) as $p) {
+            $values['force_update_min_version_' . $p] = VersionGate::rule($s, 'force_update_min_version', $p, '0.0.0');
+            $values['optional_update_version_' . $p] = VersionGate::rule($s, 'optional_update_version', $p, '0.0.0');
+            $values['force_update_blocked_versions_' . $p] = VersionGate::rule($s, 'force_update_blocked_versions', $p, '');
+        }
         if (is_post()) {
             foreach (array_keys($values) as $k) {
                 $values[$k] = $k === 'force_update_enabled' ? (isset($_POST[$k]) ? '1' : '0') : input($k);
             }
         }
-        self::page('versions', 'App Versions', 'versions', ['values' => $values, 'errors' => $errors]);
+        self::page('versions', 'App Versions', 'versions', ['values' => $values, 'errors' => $errors, 'platforms' => self::APP_PLATFORMS]);
     }
 
     /* ================================================================ pricing */
@@ -739,6 +747,7 @@ final class AdminApp
             'site_ios_url'       => $s['site_ios_url'] ?? '',
             'site_tagline'       => $s['site_tagline'] ?? '',
             'announce_enabled'   => $s['announce_enabled'] ?? '0',
+            'announce_apps'      => $s['announce_apps'] ?? '0',
             'announce_text'      => $s['announce_text'] ?? '',
             'announce_link'      => $s['announce_link'] ?? '',
             'google_client_id'   => $s['google_client_id'] ?? '',
@@ -746,7 +755,7 @@ final class AdminApp
         if (is_post()) {
             csrf_verify();
             foreach (array_keys($values) as $k) {
-                $values[$k] = $k === 'announce_enabled' ? (isset($_POST[$k]) ? '1' : '0') : mb_substr(input($k), 0, $k === 'announce_text' ? 200 : 300);
+                $values[$k] = in_array($k, ['announce_enabled', 'announce_apps'], true) ? (isset($_POST[$k]) ? '1' : '0') : mb_substr(input($k), 0, $k === 'announce_text' ? 200 : 300);
             }
             if ($values['site_support_email'] !== '' && !filter_var($values['site_support_email'], FILTER_VALIDATE_EMAIL)) {
                 $errors['site_support_email'] = 'Enter a valid email address.';

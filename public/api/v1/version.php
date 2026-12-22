@@ -4,7 +4,8 @@ declare(strict_types=1);
 /**
  * GET /api/v1/version?platform=android|ios&version=3.0.2+32
  *
- * Returns the version-gate decision for an installed app build.
+ * Returns the version-gate decision for an installed app build, plus the announcement set in
+ * Admin → Site Settings when "Also show in the mobile apps" is on. The apps call this at launch.
  *
  * Response (200):
  * {
@@ -15,6 +16,7 @@ declare(strict_types=1);
  *   "latest_version": "3.0.2",
  *   "message": "",
  *   "store_url": "https://...",
+ *   "announcement": null | {"id": "1a2b3c4d", "text": "...", "link": "https://..." | ""},
  *   "checked_at": "2026-11-13T10:00:00+00:00"
  * }
  */
@@ -38,11 +40,21 @@ if ($version === '' || strlen($version) > 32 || !preg_match('/^\d+(\.\d+){0,2}(\
 }
 
 $settings = Repository::allSettings();
-$decision = VersionGate::evaluate($version, $settings);
+$decision = VersionGate::evaluate($version, $settings, $platform);
 
-$storeUrl = $platform === 'ios' ? (string) config('ios_url', '') : (string) config('android_url', '');
+$site = site_context();
+$storeUrl = $platform === 'ios' ? $site['ios_url'] : $site['android_url'];
+
+$announcement = null;
+if (($settings['announce_apps'] ?? '0') === '1' && $site['announcement'] !== null) {
+    $announcement = $site['announcement'];
+    if (str_starts_with($announcement['link'], '/')) {
+        $announcement['link'] = $site['site_url'] . $announcement['link']; // apps need a full address
+    }
+}
 
 json_response($decision + [
-    'store_url'  => $storeUrl,
-    'checked_at' => gmdate('c'),
+    'store_url'    => $storeUrl,
+    'announcement' => $announcement,
+    'checked_at'   => gmdate('c'),
 ]);

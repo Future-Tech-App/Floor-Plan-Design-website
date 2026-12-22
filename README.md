@@ -230,7 +230,7 @@ location ~ \.php$ { include fastcgi_params; fastcgi_param SCRIPT_FILENAME $docum
 
 ### `GET /api/v1/version.php?platform=android&version=3.0.2+32`
 
-This follows the same rules as the app's `VersionGateService`. If the version gate is disabled or the version can't be parsed, the API returns `ok` (it fails open).
+Both mobile apps call this each time they start. If the version gate is disabled or the version can't be parsed, the API returns `ok` (it fails open).
 
 ```json
 {
@@ -241,13 +241,14 @@ This follows the same rules as the app's `VersionGateService`. If the version ga
   "latest_version": "3.0.2",
   "message": "",
   "store_url": "https://play.google.com/store/apps/details?id=com.buildsmart.homedesigns",
+  "announcement": {"id": "1a2b3c4d", "text": "Now with 3D walkthroughs", "link": "https://floorplandesigner.app/features"},
   "checked_at": "2026-11-13T10:00:00+00:00"
 }
 ```
 
-Set these rules in **Admin → Version & settings**.
+Set the rules in **Admin → App Versions**, separately for Android and iPhone because their version numbers differ. `announcement` is `null` unless the banner and **Also show in the mobile apps** are both on in **Admin → Site Settings**; the apps show each `id` once.
 
-> The Flutter app currently reads these rules from Firebase Remote Config. This endpoint is a self-hosted alternative. The app won't use it until `VersionGateService` is changed to call it.
+> App versions released before this check was added don't call this endpoint. The apps also still follow the Firebase settings (Remote Config and Firestore `config/app`).
 
 ### `POST /api/v1/contact.php`
 
