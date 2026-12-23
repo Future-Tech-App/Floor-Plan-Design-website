@@ -20,6 +20,7 @@ $nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($pageDesc) ?>">
+    <meta name="google-site-verification" content="53GKc7uwwpTJz5ylCiq1vCnXMaqxN9NsCYsVwVsCLc4" />
     <link rel="canonical" href="<?= e($canon) ?>">
     <meta property="og:title" content="<?= e($pageTitle) ?>">
     <meta property="og:description" content="<?= e($pageDesc) ?>">
