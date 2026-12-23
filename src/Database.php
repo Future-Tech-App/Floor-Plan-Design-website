@@ -188,6 +188,25 @@ final class Database
                 expires_at TEXT NOT NULL
             )
         SQL);
+        // Accounts from the Android/iOS apps (Firebase Authentication, see AppAccounts.php). Those that
+        // don't use Google have 'firebase:<uid>' as google_sub.
+        $cols = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
+        if (!in_array('firebase_uid', $cols, true)) {
+            $pdo->exec('ALTER TABLE users ADD COLUMN firebase_uid TEXT');
+        }
+        if (!in_array('email_verified', $cols, true)) {
+            $pdo->exec('ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1');
+        }
+        $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase ON users (firebase_uid)');
+        // Which account each phone is signed in to. owner = same hash as plans.
+        $pdo->exec(<<<SQL
+            CREATE TABLE IF NOT EXISTS app_devices (
+                owner   TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                source  TEXT NOT NULL,
+                seen_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+        SQL);
         // Plans and notes saved from the web app belong to the signed-in user.
         foreach (['plans', 'notes'] as $table) {
             $cols = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(), 'name');

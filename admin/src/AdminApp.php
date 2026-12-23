@@ -410,7 +410,7 @@ final class AdminApp
         $q = mb_substr(input('q', 'get'), 0, 100);
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $list = AdminRepo::webUsers($page, self::PER_PAGE, $q);
-        self::page('app_users', 'Web App Users', 'app-users', [
+        self::page('app_users', 'Users', 'app-users', [
             'users' => $list['items'], 'total' => $list['total'], 'page' => $page, 'q' => $q,
             'pages' => max(1, (int) ceil($list['total'] / self::PER_PAGE)), 'stats' => AdminRepo::webUserStats(),
             'googleReady' => GoogleAuth::configured(),
@@ -430,7 +430,7 @@ final class AdminApp
             if ($action === 'signout') {
                 AdminRepo::endWebUserSessions($id);
                 AdminRepo::log('app-user-signout', '#' . $id . ' ' . $user['email']);
-                flash('success', $user['email'] . ' will need to sign in again on their other devices.');
+                flash('success', $user['email'] . ' will need to sign in to the web app again.');
                 redirect('/admin/app-users/' . $id);
             }
             if ($action === 'delete') {

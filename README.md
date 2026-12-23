@@ -97,9 +97,9 @@ A separate admin area at `/admin`, built in plain PHP. All of its code is in the
 |---|---|
 | Dashboard | Unread messages, page views (7 days, today, change vs. previous week), AI requests and success rate, 14-day charts, top pages, latest messages, system status |
 | Messages | Filter, search, bulk mark read/unread/delete, CSV export, full message view with reply-by-email |
-| Web App Users | Everyone who signed in to the web app with Google: plans and notes per user, last sign-in, sign out everywhere, delete the user with all their data |
-| Saved Plans | Every plan saved in the web app or the Android/iOS apps, with the user's email for web app plans: search (name or email), filter by source or user, drawn preview of each floor, JSON download, delete |
-| User Notes | Every note saved in the web app or the mobile apps, with the user's email for web app notes: search, filter by source, user or device, full text, delete |
+| Users | Everyone who signed in to the web app or a mobile app: plans and notes per user, phones, last sign-in, sign out of the web app, delete the user with all their data |
+| Saved Plans | Every plan saved in the web app or the Android/iOS apps, with the user's email if they were signed in: search (name or email), filter by source or user, drawn preview of each floor, JSON download, delete |
+| User Notes | Every note saved in the web app or the mobile apps, with the user's email if they were signed in: search, filter by source, user or device, full text, delete |
 | Analytics | Page views for 7/30/90 days, website vs. web app, most viewed pages. Only daily counts per page are stored: no cookies, IP addresses or visitor IDs, and bots are ignored |
 | AI Usage | Requests per day, success rate, error types, busiest (masked) IPs; switch the AI tools off and set the hourly per-visitor limit; clear old logs |
 | Templates | Upload (JPG/PNG/WebP, 5 MB) and delete the plan templates shown at `/app/templates`. The `public/assets/app/templates` folder must be writable |
@@ -112,7 +112,7 @@ A separate admin area at `/admin`, built in plain PHP. All of its code is in the
 
 `POST /api/v1/plans.php` stores plans from the web app (`public/assets/app/app.js`, `FPSync`) and the mobile apps (`lib/services/storage/plan_sync_service.dart`).
 
-- **Mobile apps:** no accounts. Each phone sends a random private client id, and the server keeps only a SHA-256 hash of it (`plans.owner`), so only that device can update or delete its plans.
+- **Mobile apps:** no account needed. Each phone sends a random private client id, and the server keeps only a SHA-256 hash of it (`plans.owner`), so only that device can update or delete its plans.
 - **Web app:** saves need a signed-in user (`401` otherwise). Plans are stored under the account (`plans.owner` = hash of `user:<id>`, `plans.user_id` = the user), so every browser the user signs in to sees the same plans. `GET /api/v1/plans.php?list=1` and `?id=<plan id>` return the signed-in user's own plans; `app.js` (`FPSync.pull`) downloads them after sign-in.
  Saves are sent 1.5 s after a change; deletes remove the server copy; failed uploads are retried. Limits: 2 MB per plan, 300 plans per device, 600 writes per IP per hour (`plans_rate_per_hour`). Both plan formats (web `walls/rooms/openings/items`, app `floors[].elements`) are read by `src/PlanStore.php` for counts and previews.
 
@@ -130,7 +130,16 @@ Set it up once:
 2. Under **Authorized JavaScript origins** add `https://floorplandesigner.app` (and `http://localhost:8000` for local testing). No redirect URI is needed.
 3. Paste the client ID (`…apps.googleusercontent.com`) into **Admin → Site Settings → Web app sign-in**, or set `google_client_id` in `config/local.php`.
 
-Until this is done, the web app shows "Google sign-in isn't set up" and nobody can save. Accounts are stored in `users`; "keep me signed in" uses an `fpd_user` cookie (60 days) whose token is stored only as a SHA-256 hash in `user_sessions`. Admins see users in **Admin → Web App Users**.
+Until this is done, the web app shows "Google sign-in isn't set up" and nobody can save. Accounts are stored in `users`; "keep me signed in" uses an `fpd_user` cookie (60 days) whose token is stored only as a SHA-256 hash in `user_sessions`. Admins see users in **Admin → Users**.
+
+## Mobile app sign-in (Firebase)
+
+The apps sign in with Firebase Authentication. After a sign-in the app sends its Firebase ID token to `POST /api/v1/app-auth.php` (`{client, source, token, name}`); `src/AppAccounts.php` checks the signature against Google's published keys (cached in `data/firebase_certs.json`), the project (`firebase_project_id` in `config/app.php`) and the expiry, then saves the person in `users` and links the phone in `app_devices`. From then on, plans and notes from that phone carry the user. Signing out sends `{client, source, signout: true}`, which removes the link but keeps what was saved. Guests are not stored.
+
+- Someone who uses the same Google account in the app and the web app is one user in the panel. Accounts are never joined by email address, because the address of an email-and-password account may not be confirmed.
+- This only labels data for the panel: app plans don't appear in the web app or the other way round.
+- If an admin deletes a user who still uses the app, the account comes back the next time the app reports its sign-in (at most a day later).
+- Connected so far: the Android app.
 
 ## Quick start (local)
 

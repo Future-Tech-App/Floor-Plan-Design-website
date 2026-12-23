@@ -3,7 +3,7 @@
 $bannerTitle  = 'Privacy Policy';
 $bannerImage  = 'interior/banner-plan.jpg';
 $bannerKicker = 'Legal';
-$bannerLead   = 'Last updated: November 17, 2026';
+$bannerLead   = 'Last updated: December 23, 2026';
 require ROOT_DIR . '/views/partials/page_banner.php';
 ?>
 
@@ -13,18 +13,23 @@ require ROOT_DIR . '/views/partials/page_banner.php';
 
         <h2>1. Summary</h2>
         <ul>
-            <li>The Android and iOS apps have <strong>no accounts or login</strong>. The web app asks you to <strong>sign in with Google</strong> before you save, and we then receive your name, email address and profile photo from Google. We never ask for your phone number, address or precise location.</li>
-            <li>Your floor plans and notes are <strong>saved to our server</strong>: from the mobile apps they are linked only to a random ID, and from the web app they are linked to your account. Settings stay on your device.</li>
+            <li>In the Android and iOS apps an account is <strong>optional</strong>: you can continue as a guest, or sign in, in which case we receive your name and email address (and your profile photo if you use Google). The web app asks you to <strong>sign in with Google</strong> before you save, and we then receive your name, email address and profile photo from Google. We never ask for your phone number, address or precise location.</li>
+            <li>Your floor plans and notes are <strong>saved to our server</strong>: if you use a mobile app as a guest they are linked only to a random ID, and if you are signed in to a mobile app or the web app they are linked to your account. Settings stay on your device.</li>
             <li>Some features use third-party services (ads, analytics, crash reporting, optional AI tools) that receive limited data as described below.</li>
             <li>All network traffic is encrypted with HTTPS/TLS.</li>
         </ul>
 
         <h2>2. Data stored on your device</h2>
-        <p>Projects, floors, layers, furniture placements, notes, preferences and any API keys you enter are saved locally (API keys in encrypted secure storage). We cannot see this data. Uninstalling the app or clearing its data deletes it.</p>
+        <p>Projects, floors, layers, furniture placements, notes, preferences and any API keys you enter are saved locally (API keys in encrypted secure storage). Apart from the backups described below, we cannot see this data. Uninstalling the app or clearing its data deletes it.</p>
 
         <h3>Plan and note backups</h3>
-        <p>When you save a floor plan in the app or the web app, a copy of the plan (its name, walls, rooms, doors, windows and furniture) is sent to our server over HTTPS. The copy is linked to a random ID that your device creates; we store only a scrambled (hashed) version of that ID, and nothing that identifies you, such as your name, email or advertising ID. Plans saved in the web app are instead linked to your account (see section 4), so they appear in every browser where you sign in. We keep backups so your plans are safe and to understand how the app is used, and our team can view them. When you delete a plan, its backup is deleted too.</p>
+        <p>When you save a floor plan in the app or the web app, a copy of the plan (its name, walls, rooms, doors, windows and furniture) is sent to our server over HTTPS. The copy is linked to a random ID that your device creates; we store only a scrambled (hashed) version of that ID. If you use a mobile app as a guest, we store nothing with the copy that identifies you, such as your name, email or advertising ID. If you sign in to a mobile app, the backups from that device, <strong>including plans and notes you saved before signing in</strong>, are also linked to your account (see “Your account in the mobile apps” below). Plans saved in the web app are linked to your account (see section 4), so they appear in every browser where you sign in. We keep backups so your plans are safe and to understand how the app is used, and our team can view them. When you delete a plan, its backup is deleted too.</p>
         <p>Notes you write in the app or the web app are backed up the same way: each time you save or delete a note, your device sends its current list of notes (title, text and category), which replaces the copy on our server.</p>
+
+        <h3>Your account in the mobile apps</h3>
+        <p>Sign-in in the Android and iOS apps is provided by Google's Firebase Authentication. You can use an email address and password, or another sign-in option the app offers, such as Google. Firebase handles your password; we never see it. If you continue as a guest, Firebase gives the app an anonymous ID that contains no name or email.</p>
+        <p>When you are signed in, the app sends our server proof of your sign-in. We store your name, email address, account ID, profile photo link (if you use Google) and the dates you joined and last signed in, and which account your device is signed in to. Our team can see your name and email next to your backed-up plans and notes. We use them only to run your account and, if needed, to reply to you — never for advertising. If you use the same Google account in the web app, both are treated as one account.</p>
+        <p>When you sign out, we stop linking new backups from that device to your account. Backups already linked to your account stay linked until you delete them or ask us to delete your account.</p>
 
         <h2>3. Data handled by third parties</h2>
         <h3>Advertising (Google AdMob)</h3>
@@ -47,10 +52,10 @@ require ROOT_DIR . '/views/partials/page_banner.php';
         <p>When you use the AI generator or analyzer in the web app, your text or photo is sent to our server, which forwards it to the AI provider. Our server does not store the text or photo; it records your IP address and the time of the request for up to 30 days to prevent abuse (rate limiting).</p>
 
         <h2>5. How long we keep data</h2>
-        <p>Contact messages are kept as long as needed to resolve your request and then deleted. Plan and note backups are kept until you delete them on your device or ask us to delete them. Web app accounts, and the plans and notes saved in them, are kept until you ask us to delete the account. Analytics and crash data are retained according to Google's Firebase retention settings.</p>
+        <p>Contact messages are kept as long as needed to resolve your request and then deleted. Plan and note backups are kept until you delete them on your device or ask us to delete them. Accounts from the mobile apps and the web app, and the plans and notes linked to them, are kept until you ask us to delete the account. Analytics and crash data are retained according to Google's Firebase retention settings.</p>
 
         <h2>6. Your rights and data deletion</h2>
-        <p>You can delete all on-device data by uninstalling the app, and delete a plan's backup by deleting the plan. To delete your web app account together with all plans and notes saved in it, email us from the address you sign in with. To request deletion of all your plan and note backups, access to or deletion of contact messages, or deletion of analytics and crash data associated with your device, email <a href="mailto:<?= e($site['support_email']) ?>"><?= e($site['support_email']) ?></a>.</p>
+        <p>You can delete all on-device data by uninstalling the app, and delete a plan's backup by deleting the plan. To delete your mobile app or web app account together with all plans and notes linked to it, email us from the address you sign in with. To request deletion of all your plan and note backups, access to or deletion of contact messages, or deletion of analytics and crash data associated with your device, email <a href="mailto:<?= e($site['support_email']) ?>"><?= e($site['support_email']) ?></a>.</p>
 
         <h2>7. Children</h2>
         <p>The app is not directed to children under 13 and we do not knowingly collect personal information from them.</p>

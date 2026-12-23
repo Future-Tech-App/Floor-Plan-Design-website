@@ -6,7 +6,7 @@ $menu = [
     'Overview' => [
         ['dashboard', '/admin', 'Dashboard', 'home'],
         ['messages', '/admin/messages', 'Messages', 'mail'],
-        ['app-users', '/admin/app-users', 'Web App Users', 'user'],
+        ['app-users', '/admin/app-users', 'Users', 'user'],
         ['plans', '/admin/plans', 'Saved Plans', 'pencil'],
         ['notes', '/admin/notes', 'User Notes', 'note'],
         ['analytics', '/admin/analytics', 'Analytics', 'globe'],

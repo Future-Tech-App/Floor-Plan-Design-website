@@ -60,7 +60,7 @@ final class UserAuth
         }
         $pdo->prepare(
             "INSERT INTO users (google_sub, email, name, picture, last_login_at) VALUES (:s, :e, :n, :p, datetime('now'))
-             ON CONFLICT(google_sub) DO UPDATE SET email = excluded.email, name = excluded.name, picture = excluded.picture, last_login_at = datetime('now')"
+             ON CONFLICT(google_sub) DO UPDATE SET email = excluded.email, name = excluded.name, picture = excluded.picture, email_verified = 1, last_login_at = datetime('now')"
         )->execute(['s' => (string) $claims['sub'], 'e' => $email, 'n' => $name, 'p' => $picture]);
         $st = $pdo->prepare('SELECT id FROM users WHERE google_sub = :s');
         $st->execute(['s' => (string) $claims['sub']]);

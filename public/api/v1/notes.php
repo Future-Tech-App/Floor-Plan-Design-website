@@ -79,7 +79,7 @@ if ($isWeb && $userId === null) {
 }
 $owner = $isWeb ? PlanStore::userOwner($userId) : PlanStore::ownerHash($client);
 try {
-    $n = NoteStore::replaceForOwner($owner, $source, $body['notes'], $isWeb ? $userId : null);
+    $n = NoteStore::replaceForOwner($owner, $source, $body['notes'], $isWeb ? $userId : AppAccounts::userFor($owner));
 } catch (Throwable $e) {
     error_log('notes.php: ' . $e->getMessage());
     notes_error('Your notes could not be saved. Please try again.', 500);

@@ -6,6 +6,7 @@ declare(strict_types=1);
  *
  * Android/iOS apps: each phone sends a random client id (32–64 hex characters) that it keeps
  * private. Only a hash of it is stored, and only that device can update or delete its plans.
+ * If someone is signed in on the phone (/api/v1/app-auth.php), the plan also carries that user.
  *
  * Web app (source "web"): the user must be signed in (Sign in with Google, /api/v1/auth.php).
  * Plans are stored under the account, not the browser, so the same plans appear in every
@@ -125,7 +126,7 @@ if ($json === false || strlen($json) > PlanStore::MAX_BYTES) {
 }
 
 try {
-    $id = PlanStore::save($owner, $planId, $source, $plan, $json, $isWeb ? $userId : null);
+    $id = PlanStore::save($owner, $planId, $source, $plan, $json, $isWeb ? $userId : AppAccounts::userFor($owner));
 } catch (Throwable $e) {
     error_log('plans.php: ' . $e->getMessage());
     plans_error('The plan could not be saved. Please try again.', 500);

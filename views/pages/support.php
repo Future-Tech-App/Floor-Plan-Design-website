@@ -2,7 +2,7 @@
 $faqs = [
     'Getting started' => [
         ['Is Floor Plan Designer free?', 'Yes. All design tools are free to use. Non-Pro users see ads; buying Pro inside the app removes them.'],
-        ['Do I need an account?', 'In the web app, you can draw and use every calculator without one. To save plans and notes, sign in with your Google account — it is free and takes one click. The Android and iOS apps have no sign-in: plans are saved on your device.'],
+        ['Do I need an account?', 'In the web app, you can draw and use every calculator without one. To save plans and notes, sign in with your Google account — it is free and takes one click. In the Android and iOS apps an account is optional: continue as a guest or sign in. Either way your plans are saved on your device, with a backup copy on our server.'],
         ['Does it work offline?', 'Yes. The editor, 3D preview, calculators and export all work without internet. Only the optional AI features and ads need a connection.'],
         ['Can I use it on a computer?', 'Yes. Open floorplandesigner.app/app in any modern browser for the same tools — free and without ads. Sign in with Google to save your plans to your account, so they open in any browser you sign in to. Exports are downloaded to your Downloads folder.'],
         ['Will my web plans appear on my phone?', 'Not automatically: web plans are saved to your account and appear in any browser you sign in to, while mobile app plans stay on your device. Use Share on a saved plan to download its file.'],

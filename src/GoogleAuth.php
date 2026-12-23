@@ -36,6 +36,29 @@ final class GoogleAuth
     {
         $clientId ??= self::clientId();
         $now ??= time();
+        $claims = self::signedClaims($jwt, self::CERTS_URL, 'google_certs.json', $jwks);
+
+        if (!in_array($claims['iss'] ?? '', self::ISSUERS, true)) {
+            throw new RuntimeException('Wrong issuer.');
+        }
+        $aud = $claims['aud'] ?? '';
+        if ($clientId === '' || !(is_string($aud) ? hash_equals($clientId, $aud) : in_array($clientId, (array) $aud, true))) {
+            throw new RuntimeException('Token is for another app.');
+        }
+        self::assertFresh($claims, $now);
+        if (!is_string($claims['sub'] ?? null) || $claims['sub'] === '' || !filter_var($claims['email'] ?? '', FILTER_VALIDATE_EMAIL)) {
+            throw new RuntimeException('Token has no account.');
+        }
+        $verified = $claims['email_verified'] ?? false;
+        if ($verified !== true && $verified !== 'true') {
+            throw new RuntimeException('Email not verified.');
+        }
+        return $claims;
+    }
+
+    /** Checks the RS256 signature against the keys at $certsUrl. The caller must still check the claims. */
+    public static function signedClaims(string $jwt, string $certsUrl, string $cacheFile, ?array $jwks = null): array
+    {
         $parts = explode('.', $jwt);
         if (count($parts) !== 3 || strlen($jwt) > 8192) {
             throw new RuntimeException('Malformed token.');
@@ -51,7 +74,7 @@ final class GoogleAuth
             throw new RuntimeException('Unsupported token.');
         }
 
-        $key = self::findKey($header['kid'], $jwks);
+        $key = self::findKey($header['kid'], $jwks, $certsUrl, $cacheFile);
         if ($key === null) {
             throw new RuntimeException('Unknown signing key.');
         }
@@ -59,25 +82,14 @@ final class GoogleAuth
         if ($pub === false || openssl_verify($h64 . '.' . $p64, $sig, $pub, OPENSSL_ALGO_SHA256) !== 1) {
             throw new RuntimeException('Bad signature.');
         }
+        return $claims;
+    }
 
-        if (!in_array($claims['iss'] ?? '', self::ISSUERS, true)) {
-            throw new RuntimeException('Wrong issuer.');
-        }
-        $aud = $claims['aud'] ?? '';
-        if ($clientId === '' || !(is_string($aud) ? hash_equals($clientId, $aud) : in_array($clientId, (array) $aud, true))) {
-            throw new RuntimeException('Token is for another app.');
-        }
+    public static function assertFresh(array $claims, int $now): void
+    {
         if ((int) ($claims['exp'] ?? 0) < $now - self::LEEWAY || (int) ($claims['iat'] ?? 0) > $now + self::LEEWAY) {
             throw new RuntimeException('Token expired.');
         }
-        if (!is_string($claims['sub'] ?? null) || $claims['sub'] === '' || !filter_var($claims['email'] ?? '', FILTER_VALIDATE_EMAIL)) {
-            throw new RuntimeException('Token has no account.');
-        }
-        $verified = $claims['email_verified'] ?? false;
-        if ($verified !== true && $verified !== 'true') {
-            throw new RuntimeException('Email not verified.');
-        }
-        return $claims;
     }
 
     private static function b64(string $s): string
@@ -85,16 +97,16 @@ final class GoogleAuth
         return (string) base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4), true);
     }
 
-    private static function findKey(string $kid, ?array $jwks): ?array
+    private static function findKey(string $kid, ?array $jwks, string $certsUrl, string $cacheFile): ?array
     {
-        foreach (($jwks ?? self::googleKeys(false))['keys'] ?? [] as $k) {
+        foreach (($jwks ?? self::googleKeys(false, $certsUrl, $cacheFile))['keys'] ?? [] as $k) {
             if (($k['kid'] ?? '') === $kid && ($k['kty'] ?? '') === 'RSA') {
                 return $k;
             }
         }
         // Google rotates keys; refresh once if the key is new to us.
         if ($jwks === null) {
-            foreach (self::googleKeys(true)['keys'] ?? [] as $k) {
+            foreach (self::googleKeys(true, $certsUrl, $cacheFile)['keys'] ?? [] as $k) {
                 if (($k['kid'] ?? '') === $kid && ($k['kty'] ?? '') === 'RSA') {
                     return $k;
                 }
@@ -104,16 +116,16 @@ final class GoogleAuth
     }
 
     /** Google's current public keys, cached on disk until the time Google's Cache-Control allows. */
-    private static function googleKeys(bool $refresh): array
+    private static function googleKeys(bool $refresh, string $certsUrl, string $cacheFile): array
     {
-        $file = ROOT_DIR . '/data/google_certs.json';
+        $file = ROOT_DIR . '/data/' . $cacheFile;
         if (!$refresh && is_file($file)) {
             $cached = json_decode((string) file_get_contents($file), true);
             if (is_array($cached) && ($cached['expires'] ?? 0) > time()) {
                 return $cached['jwks'];
             }
         }
-        $ch = curl_init(self::CERTS_URL);
+        $ch = curl_init($certsUrl);
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_HEADER => true]);
         $res = curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);

@@ -1,5 +1,5 @@
 <?php /** @var array $user @var array $plans @var array $notes */ ?>
-<p class="ad-mb"><a href="<?= e(url('/admin/app-users')) ?>">← All web app users</a></p>
+<p class="ad-mb"><a href="<?= e(url('/admin/app-users')) ?>">← All users</a></p>
 <div class="ad-grid ad-grid-main">
     <div>
         <section class="ad-card ad-mb">
@@ -50,16 +50,17 @@
                 <span><strong><?= e($user['name'] ?: 'No name') ?></strong><br><a href="mailto:<?= e($user['email']) ?>"><?= e($user['email']) ?></a></span>
             </div>
             <dl class="ad-msg-meta">
-                <dt>Signs in with</dt><dd>Google</dd>
+                <dt>Signs in with</dt><dd><?= str_starts_with($user['google_sub'], 'firebase:') ? 'Email and password' : 'Google' ?></dd>
+                <?php if (!(int) $user['email_verified']): ?><dt>Email</dt><dd>Not confirmed by the user</dd><?php endif; ?>
                 <dt>Joined</dt><dd><?= AdminApp::time($user['created_at']) ?></dd>
                 <dt>Last sign-in</dt><dd><?= $user['last_login_at'] ? AdminApp::time($user['last_login_at']) : '—' ?></dd>
-                <dt>Signed in on</dt><dd><?= (int) $user['sessions'] ?> device<?= (int) $user['sessions'] === 1 ? '' : 's' ?></dd>
+                <dt>Signed in on</dt><dd><?= (int) $user['sessions'] ?> browser<?= (int) $user['sessions'] === 1 ? '' : 's' ?>, <?= (int) $user['phones'] ?> phone<?= (int) $user['phones'] === 1 ? '' : 's' ?></dd>
             </dl>
         </div>
         <div class="ad-form-foot" style="flex-wrap:wrap;gap:8px">
             <form method="post" action="<?= e(url('/admin/app-users/' . $user['id'])) ?>">
                 <?= csrf_field() ?><input type="hidden" name="action" value="signout">
-                <button class="ad-btn" data-confirm="Sign <?= e($user['email']) ?> out on all their devices?">Sign out everywhere</button>
+                <button class="ad-btn" data-confirm="Sign <?= e($user['email']) ?> out of the web app in all browsers? Phones stay signed in.">Sign out of web app</button>
             </form>
             <form method="post" action="<?= e(url('/admin/app-users/' . $user['id'])) ?>">
                 <?= csrf_field() ?><input type="hidden" name="action" value="delete">

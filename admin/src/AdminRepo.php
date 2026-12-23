@@ -271,7 +271,7 @@ final class AdminRepo
         return is_file($path) ? (int) filesize($path) : 0;
     }
 
-    /* ---------- Web app users (Sign in with Google) ---------- */
+    /* ---------- Users of the web app and the mobile apps ---------- */
 
     public static function webUsers(int $page, int $perPage, string $q): array
     {
@@ -280,7 +280,8 @@ final class AdminRepo
         return [
             'total' => (int) self::q('SELECT COUNT(*) FROM users u' . $w, $params)->fetchColumn(),
             'items' => self::q(
-                'SELECT u.*, (SELECT COUNT(*) FROM plans p WHERE p.user_id = u.id) plans,
+                'SELECT u.*, (SELECT COUNT(*) FROM app_devices d WHERE d.user_id = u.id) phones,
+                        (SELECT COUNT(*) FROM plans p WHERE p.user_id = u.id) plans,
                         (SELECT COUNT(*) FROM notes n WHERE n.user_id = u.id) notes,
                         (SELECT MAX(p.updated_at) FROM plans p WHERE p.user_id = u.id) last_save
                  FROM users u' . $w . ' ORDER BY COALESCE(u.last_login_at, u.created_at) DESC, u.id DESC
@@ -295,7 +296,8 @@ final class AdminRepo
         $r = self::q(
             'SELECT u.*, (SELECT COUNT(*) FROM plans p WHERE p.user_id = u.id) plans,
                     (SELECT COUNT(*) FROM notes n WHERE n.user_id = u.id) notes,
-                    (SELECT COUNT(*) FROM user_sessions s WHERE s.user_id = u.id AND s.expires_at > datetime(\'now\')) sessions
+                    (SELECT COUNT(*) FROM user_sessions s WHERE s.user_id = u.id AND s.expires_at > datetime(\'now\')) sessions,
+                    (SELECT COUNT(*) FROM app_devices d WHERE d.user_id = u.id) phones
              FROM users u WHERE u.id = :id',
             ['id' => $id]
         )->fetch();
@@ -326,6 +328,7 @@ final class AdminRepo
             $plans = self::q('DELETE FROM plans WHERE user_id = :id', ['id' => $id])->rowCount();
             $notes = self::q('DELETE FROM notes WHERE user_id = :id', ['id' => $id])->rowCount();
             self::q('DELETE FROM user_sessions WHERE user_id = :id', ['id' => $id]);
+            self::q('DELETE FROM app_devices WHERE user_id = :id', ['id' => $id]);
             self::q('DELETE FROM users WHERE id = :id', ['id' => $id]);
             $pdo->commit();
             return ['plans' => $plans, 'notes' => $notes];

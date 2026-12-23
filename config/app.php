@@ -47,6 +47,9 @@ return [
     // It can also be set in Admin → Site Settings, which overrides this value.
     'google_client_id' => '',
 
+    // Firebase project the Android/iOS apps sign in with (/api/v1/app-auth.php)
+    'firebase_project_id' => 'floor-plan-7d992',
+
     // Admin area
     'admin_session_minutes' => 120,
 
