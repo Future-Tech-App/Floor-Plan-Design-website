@@ -13,10 +13,10 @@ $err = static fn (string $k) => isset($errors[$k]) ? '<em class="ad-err">' . e($
     <div class="ad-grid ad-grid-3">
         <?php foreach (Pricing::PLANS as $k => [$label, $per]): $v = $values[$k]; ?>
             <section class="ad-card">
-                <div class="ad-card-head"><h2><?= e($label) ?></h2><span class="ad-muted">per <?= e($per) ?></span></div>
+                <div class="ad-card-head"><h2><?= e($label) ?></h2><span class="ad-muted"><?= e($per) ?></span></div>
                 <div class="ad-card-body ad-form">
                     <label class="ad-check"><input type="checkbox" name="price_<?= $k ?>_on" value="1" <?= $v['on'] ? 'checked' : '' ?>><span>Show this plan</span></label>
-                    <label class="ad-field"><span>Price</span><input name="price_<?= $k ?>" inputmode="decimal" value="<?= e($v['price']) ?>" placeholder="<?= ['weekly' => '2.99', 'monthly' => '7.99', 'yearly' => '39.99'][$k] ?>"><?= $err('price_' . $k) ?></label>
+                    <label class="ad-field"><span>Price</span><input name="price_<?= $k ?>" inputmode="decimal" value="<?= e($v['price']) ?>" placeholder="<?= ['day' => '0.99', 'monthly' => '9.99', 'halfyear' => '44.99', 'yearly' => '69.99', 'lifetime' => '169.00'][$k] ?>"><?= $err('price_' . $k) ?></label>
                     <label class="ad-field"><span>Badge</span>
                         <select name="price_<?= $k ?>_badge"><?php foreach (Pricing::BADGES as $bk => $bl): ?><option value="<?= e($bk) ?>"<?= $v['badge'] === $bk ? ' selected' : '' ?>><?= e($bl) ?></option><?php endforeach; ?></select>
                     </label>

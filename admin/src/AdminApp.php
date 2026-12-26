@@ -722,7 +722,7 @@ final class AdminApp
                 foreach ($save as $key => $v) {
                     Repository::setSetting($key, $v);
                 }
-                AdminRepo::log('pricing-save', $currency . ' ' . $save['price_weekly'] . '/' . $save['price_monthly'] . '/' . $save['price_yearly']);
+                AdminRepo::log('pricing-save', $currency . ' ' . implode('/', array_map(static fn (string $k): string => $save['price_' . $k], array_keys(Pricing::PLANS))));
                 flash('success', 'Pricing saved. The Premium page shows it now.');
                 redirect('/admin/pricing');
             }

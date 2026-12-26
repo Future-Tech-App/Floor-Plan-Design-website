@@ -5,10 +5,10 @@ $bannerKicker = 'Premium';
 $bannerLead   = 'Everything you need to design like a pro — no ads, unlimited plans, every export format and full AI tools.';
 require ROOT_DIR . '/views/partials/page_banner.php';
 $plans = Pricing::plans();
-$perks = ['No ads, ever', 'Unlimited plans & projects', 'All export formats: PNG, PDF, SVG & more', 'Full AI generator & analyzer', 'Android, iOS & macOS'];
+$perks = ['No ads, ever', 'Unlimited plans & projects', 'All export formats: PNG, PDF, SVG & more', 'Full AI generator & analyzer', 'Android & iOS'];
 $faqs = [
     ['How do I get Premium?', 'Install Floor Plan Designer on Android or iOS, open the menu and choose Premium. Pick a plan and pay through Google Play or the App Store.'],
-    ['Can I cancel anytime?', 'Yes. Subscriptions renew automatically until you cancel. Cancel at least 24 hours before the end of the current period in Google Play or your Apple ID settings.'],
+    ['Can I cancel anytime?', 'Yes. The Monthly, 6 Months and Yearly plans renew automatically until you cancel. Cancel at least 24 hours before the end of the current period in Google Play or your Apple ID settings. The 1 Day Pass and Lifetime are single payments and don’t renew.'],
     ['I changed phones. How do I get Premium back?', 'Open Premium in the app and tap Restore, signed in with the same Google or Apple account you used to buy.'],
     ['Do I need Premium for the web app?', 'No. The web app is free and has no ads. Premium applies to the Android and iOS apps.'],
 ];
@@ -17,7 +17,7 @@ $faqs = [
     <div class="container">
         <div class="section-head reveal">
             <p class="kicker">Choose your plan</p>
-            <h2>Simple pricing, cancel anytime</h2>
+            <h2>Pick the plan that suits you</h2>
             <p class="muted">Every plan unlocks all Premium features. Pay through Google Play or the App Store.</p>
         </div>
         <div class="price-grid price-grid-<?= count($plans) ?>">
@@ -27,10 +27,10 @@ $faqs = [
                     <h3><?= e($p['label']) ?></h3>
                     <?php if ($p['priceText'] !== null): ?>
                         <p class="price-amount"><strong><?= e($p['priceText']) ?></strong><span>/ <?= e($p['per']) ?></span></p>
-                        <p class="price-note"><?= e($p['perWeekText'] ?? 'Billed every week') ?><?php if ($p['save']): ?> · <b>Save <?= (int) $p['save'] ?>%</b><?php endif; ?></p>
+                        <p class="price-note"><?= e($p['perMonthText'] ?? $p['billing']) ?><?php if ($p['save']): ?> · <b>Save <?= (int) $p['save'] ?>%</b><?php endif; ?></p>
                     <?php else: ?>
                         <p class="price-amount price-tba"><strong>See price in the app</strong></p>
-                        <p class="price-note">Billed every <?= e($p['per']) ?> · local prices in your store</p>
+                        <p class="price-note"><?= e($p['billing']) ?></p>
                     <?php endif; ?>
                     <ul class="price-perks">
                         <?php foreach ($perks as $perk): ?><li><?= icon('check') ?><?= e($perk) ?></li><?php endforeach; ?>

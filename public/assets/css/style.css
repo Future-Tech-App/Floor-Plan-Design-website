@@ -601,6 +601,11 @@ legend { font-weight: 700; color: var(--ink); padding: 0 6px; }
 
 /* ---------- Premium pricing ---------- */
 .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
+/* Five plans: three, then two centred under them */
+.price-grid-5 { grid-template-columns: repeat(6, 1fr); }
+.price-grid-5 .price-card { grid-column: span 2; }
+.price-grid-5 .price-card:nth-child(4) { grid-column: 2 / span 2; }
+.price-grid-4 { grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; }
 .price-grid-2 { grid-template-columns: repeat(2, minmax(0, 380px)); justify-content: center; }
 .price-grid-1 { grid-template-columns: minmax(0, 420px); justify-content: center; }
 .price-card { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 34px 30px 30px; box-shadow: var(--shadow-sm); transition: transform .3s, box-shadow .3s; }
@@ -629,7 +634,7 @@ legend { font-weight: 700; color: var(--ink); padding: 0 6px; }
 .price-actions .icon { width: 18px; height: 18px; }
 .price-web-note { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 34px 0 0; color: var(--muted); text-align: center; }
 .price-web-note .icon { color: var(--brand); flex: none; }
-@media (max-width: 960px) { .price-grid { grid-template-columns: minmax(0, 460px); justify-content: center; } .price-card.is-featured, .price-card.is-featured:hover { transform: none; } }
+@media (max-width: 960px) { .price-grid-5 .price-card, .price-grid-5 .price-card:nth-child(4) { grid-column: auto; } .price-grid { grid-template-columns: minmax(0, 460px); justify-content: center; } .price-card.is-featured, .price-card.is-featured:hover { transform: none; } }
 
 /* ---------- 3D motion ---------- */
 /* Hero: live 3D house drawn by hero3d.js. The image stays until the first 3D frame is ready. */
