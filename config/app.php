@@ -27,7 +27,8 @@ return [
     'app_version'   => '3.0.2+32',
 
     // Database (SQLite file outside the public web root)
-    'db_path'       => __DIR__ . '/../data/floorplan.sqlite',
+    'plans_read_rate_per_hour' => 3000, // plan lists and downloads per IP; one restore can be 300
+    'db_path'       => getenv('FPD_DB_PATH') ?: __DIR__ . '/../data/floorplan.sqlite', // FPD_DB_PATH: a separate database for tests
 
     // Contact form anti-spam: max submissions per IP within the window
     'contact_rate_limit' => [

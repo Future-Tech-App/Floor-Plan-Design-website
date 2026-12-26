@@ -57,6 +57,9 @@ jobs:
           fi
           echo "No API keys in public/"
 
+      - name: Plan sync between phones
+        run: php tests/plan-sync.php
+
       - name: Smoke test with the built-in server
         run: |
           printf "<?php return ['db_path' => '%s/test.sqlite'];\n" "$RUNNER_TEMP" > config/local.php

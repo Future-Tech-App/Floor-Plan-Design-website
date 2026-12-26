@@ -215,5 +215,7 @@ final class Database
             }
             $pdo->exec("CREATE INDEX IF NOT EXISTS idx_{$table}_user ON $table (user_id)");
         }
+        // Plans that follow an app account between phones.
+        PlanSync::migrate($pdo);
     }
 }

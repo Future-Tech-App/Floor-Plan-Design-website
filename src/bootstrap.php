@@ -27,6 +27,7 @@ require_once ROOT_DIR . '/src/PlanAnalyzer.php';
 require_once ROOT_DIR . '/src/WebApp.php';
 require_once ROOT_DIR . '/src/Analytics.php';
 require_once ROOT_DIR . '/src/PlanStore.php';
+require_once ROOT_DIR . '/src/PlanSync.php';
 require_once ROOT_DIR . '/src/NoteStore.php';
 require_once ROOT_DIR . '/src/Pricing.php';
 require_once ROOT_DIR . '/src/GoogleAuth.php';

@@ -29,6 +29,7 @@ require ROOT_DIR . '/views/partials/page_banner.php';
         <h3>Your account in the mobile apps</h3>
         <p>Sign-in in the Android and iOS apps is provided by Google's Firebase Authentication. You can use an email address and password, or another sign-in option the app offers, such as Google. Firebase handles your password; we never see it. If you continue as a guest, Firebase gives the app an anonymous ID that contains no name or email.</p>
         <p>When you are signed in, the app sends our server proof of your sign-in. We store your name, email address, account ID, profile photo link (if you use Google) and the dates you joined and last signed in, and which account your device is signed in to. Our team can see your name and email next to your backed-up plans and notes. We use them only to run your account and, if needed, to reply to you — never for advertising. If you use the same Google account in the web app, both are treated as one account.</p>
+        <p>While you are signed in, your floor plans are kept in your account on our server. Your other devices signed in to the same account with the same kind of app can download, change and delete them, and we remember the IDs of plans you delete so that they are removed from those devices too.</p>
         <p>When you sign out, we stop linking new backups from that device to your account. Backups already linked to your account stay linked until you delete them or ask us to delete your account.</p>
 
         <h2>3. Data handled by third parties</h2>

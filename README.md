@@ -113,6 +113,7 @@ A separate admin area at `/admin`, built in plain PHP. All of its code is in the
 `POST /api/v1/plans.php` stores plans from the web app (`public/assets/app/app.js`, `FPSync`) and the mobile apps (`lib/services/storage/plan_sync_service.dart`).
 
 - **Mobile apps:** no account needed. Each phone sends a random private client id, and the server keeps only a SHA-256 hash of it (`plans.owner`), so only that device can update or delete its plans.
+- **Signed-in phones:** plans belong to the account instead of the phone (`src/PlanSync.php`): the account's phones with the same app list, download, change and delete the same plans. Each plan has a server-set `version`; a save based on an older one is refused with 412. The API is described in `public/api/v1/plans.php`. Test: `php tests/plan-sync.php` (temporary database).
 - **Web app:** saves need a signed-in user (`401` otherwise). Plans are stored under the account (`plans.owner` = hash of `user:<id>`, `plans.user_id` = the user), so every browser the user signs in to sees the same plans. `GET /api/v1/plans.php?list=1` and `?id=<plan id>` return the signed-in user's own plans; `app.js` (`FPSync.pull`) downloads them after sign-in.
  Saves are sent 1.5 s after a change; deletes remove the server copy; failed uploads are retried. Limits: 2 MB per plan, 300 plans per device, 600 writes per IP per hour (`plans_rate_per_hour`). Both plan formats (web `walls/rooms/openings/items`, app `floors[].elements`) are read by `src/PlanStore.php` for counts and previews.
 

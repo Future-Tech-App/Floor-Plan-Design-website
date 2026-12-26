@@ -10,7 +10,8 @@ declare(strict_types=1);
  * accounts, and `app_devices` remembers which account each phone is signed in to, so plans and notes
  * sent by that phone (see /api/v1/plans.php and notes.php) carry the user.
  *
- * This only labels data for the admin panel. It never gives an app access to web app plans.
+ * Signed in, a phone can also download and delete the account's plans from the same kind of app
+ * (PlanSync.php). It never gets access to web app plans.
  */
 final class AppAccounts
 {
@@ -64,7 +65,7 @@ final class AppAccounts
                 ['o' => $owner, 'u' => $id, 's' => $source]
             );
             // What the phone saved before anyone signed in. Another user's data stays theirs.
-            self::q('UPDATE plans SET user_id = :u WHERE owner = :o AND user_id IS NULL', ['u' => $id, 'o' => $owner]);
+            PlanSync::adopt($owner, $id);
             self::q('UPDATE notes SET user_id = :u WHERE owner = :o AND user_id IS NULL', ['u' => $id, 'o' => $owner]);
             $pdo->exec('COMMIT');
             return $id;
@@ -98,6 +99,7 @@ final class AppAccounts
         $byGoogle = $google !== null ? self::find('google_sub', $google) : null;
         if ($byGoogle !== null && $byUid !== null && $byGoogle !== $byUid) {
             // Used both separately until now: keep the web account and move the app account's data to it.
+            PlanSync::mergeAccounts($byUid, $byGoogle);
             foreach (['plans', 'notes', 'app_devices', 'user_sessions'] as $table) {
                 self::q("UPDATE $table SET user_id = :to WHERE user_id = :from", ['to' => $byGoogle, 'from' => $byUid]);
             }
