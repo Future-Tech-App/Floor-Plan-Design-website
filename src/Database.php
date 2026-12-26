@@ -217,5 +217,6 @@ final class Database
         }
         // Plans that follow an app account between phones.
         PlanSync::migrate($pdo);
+        AccountDeletion::migrate($pdo);
     }
 }

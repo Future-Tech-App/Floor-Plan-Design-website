@@ -7,6 +7,9 @@ declare(strict_types=1);
  * GET                                    → {"ok": true, "user": {...} | null, "google": bool}
  * POST {"action": "google", "credential": "<Google ID token>"} → {"ok": true, "user": {...}}
  * POST {"action": "signout"}             → {"ok": true}
+ * POST {"action": "delete", "credential": "<new Google ID token>"} → {"ok": true, "app": bool}
+ *   Deletes the signed-in account and everything saved under it. The token must be for the same Google
+ *   account and at most 10 minutes old. "app": the person also used the phone apps.
  *
  * Same-origin only. The ID token is verified on the server (src/GoogleAuth.php).
  */
@@ -44,7 +47,7 @@ if ($action === 'signout') {
     UserAuth::logout();
     json_response(['ok' => true]);
 }
-if ($action !== 'google') {
+if ($action !== 'google' && $action !== 'delete') {
     auth_error('Unknown action.', 400);
 }
 if (!GoogleAuth::configured()) {
@@ -67,6 +70,29 @@ try {
 } catch (Throwable $e) {
     error_log('auth.php: ' . $e->getMessage());
     auth_error('Google sign-in could not be confirmed. Please try again.', 401);
+}
+if ($action === 'delete') {
+    $st = $pdo->prepare('SELECT google_sub, firebase_uid FROM users WHERE id = :id');
+    $st->execute(['id' => UserAuth::id() ?? 0]);
+    $account = $st->fetch();
+    if (!$account) {
+        auth_error('Sign in first.', 401);
+    }
+    if (!hash_equals((string) $account['google_sub'], (string) $claims['sub'])) {
+        auth_error('Please choose the Google account you are signed in with here.', 403);
+    }
+    if (!AccountDeletion::isRecent($claims['iat'] ?? null)) {
+        auth_error('Please confirm with Google again.', 401);
+    }
+    try {
+        AccountDeletion::byId((int) UserAuth::id());
+    } catch (Throwable $e) {
+        error_log('auth.php delete: ' . $e->getMessage());
+        auth_error('The account could not be deleted. Please try again.', 500);
+    }
+    error_log('Account deletion: done from the web app.');
+    UserAuth::logout();
+    json_response(['ok' => true, 'app' => (string) ($account['firebase_uid'] ?? '') !== '']);
 }
 $user = UserAuth::loginWithGoogle($claims);
 json_response(['ok' => true, 'user' => UserAuth::publicUser($user)]);

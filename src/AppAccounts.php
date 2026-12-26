@@ -58,6 +58,9 @@ final class AppAccounts
         $pdo = Database::pdo();
         $pdo->exec('BEGIN IMMEDIATE'); // two first sign-ins at once must not create two accounts
         try {
+            if (AccountDeletion::isBlocked($claims)) {
+                throw new DomainException('This account was deleted.');
+            }
             $id = self::upsert($claims, $name);
             self::q(
                 "INSERT INTO app_devices (owner, user_id, source) VALUES (:o, :u, :s)
@@ -87,13 +90,20 @@ final class AppAccounts
         return $id === false ? null : (int) $id;
     }
 
+    /**
+     * The Google account Firebase confirmed for this person, or null. Their web app account has the
+     * same id. Never match on the email address: with a password account it may not be theirs.
+     */
+    public static function googleId(array $claims): ?string
+    {
+        $google = $claims['firebase']['identities']['google.com'][0] ?? null;
+        return is_string($google) && preg_match('/^\d{1,40}$/', $google) ? $google : null;
+    }
+
     private static function upsert(array $claims, string $name): int
     {
         $uid = $claims['sub'];
-        // Firebase confirmed this Google account, so the same person's web app account can be reused.
-        // Never match on the email address: with a password account it may not be theirs.
-        $google = $claims['firebase']['identities']['google.com'][0] ?? null;
-        $google = is_string($google) && preg_match('/^\d{1,40}$/', $google) ? $google : null;
+        $google = self::googleId($claims);
 
         $byUid = self::find('firebase_uid', $uid);
         $byGoogle = $google !== null ? self::find('google_sub', $google) : null;

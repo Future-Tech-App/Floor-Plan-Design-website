@@ -33,6 +33,7 @@ require_once ROOT_DIR . '/src/Pricing.php';
 require_once ROOT_DIR . '/src/GoogleAuth.php';
 require_once ROOT_DIR . '/src/UserAuth.php';
 require_once ROOT_DIR . '/src/AppAccounts.php';
+require_once ROOT_DIR . '/src/AccountDeletion.php';
 
 // Admin panel: everything lives in admin/ (code, views, CSS/JS).
 require_once ROOT_DIR . '/admin/src/Auth.php';

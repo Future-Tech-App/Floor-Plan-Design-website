@@ -257,12 +257,13 @@
                     '<b>' + FP.esc((user.name || user.email).split(' ')[0]) + '</b></button>' +
                     '<div class="acct-menu" hidden><div class="acct-who">' + avatar(user) + '<span><strong>' + FP.esc(user.name || 'Your account') + '</strong>' + FP.esc(user.email) + '</span></div>' +
                     '<p class="acct-note">Your plans and notes are saved to this account.</p>' +
-                    '<button type="button" class="acct-out" data-auth-signout>Sign out</button></div>';
+                    '<button type="button" class="acct-out" data-auth-signout>Sign out</button><button type="button" class="acct-del" data-auth-delete>Delete account</button></div>';
             });
         }
         document.addEventListener('click', function (ev) {
             if (ev.target.closest('[data-auth-open]')) { open(''); return; }
             if (ev.target.closest('[data-auth-signout]')) { signOut(); return; }
+            if (ev.target.closest('[data-auth-delete]')) openDelete();
             var btn = ev.target.closest('.acct-btn');
             document.querySelectorAll('.acct-menu').forEach(function (m) {
                 var mine = btn && m.previousElementSibling === btn;
@@ -315,6 +316,52 @@
                 slot.innerHTML = '';
                 google.accounts.id.renderButton(slot, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', width: 280 });
             }).catch(function () { slot.innerHTML = ''; setError('Could not load Google sign-in. Check your internet connection and try again.'); });
+        }
+        // Deleting asks Google again, so nobody can do it on a computer that was left signed in.
+        function openDelete() {
+            if (!user || modal) return;
+            modal = document.createElement('div');
+            modal.className = 'auth-modal';
+            modal.innerHTML = '<div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title" tabindex="-1">' +
+                '<button type="button" class="auth-x" aria-label="Close">&times;</button>' +
+                '<h2 id="auth-title">Delete your account?</h2>' +
+                '<div data-auth-body><p>This permanently deletes your account (' + FP.esc(user.email) + ') and all plans and notes saved in it, on the web and in the phone apps. It can’t be undone.</p>' +
+                '<p>Download plans you want to keep first. Deleting your account doesn’t cancel a Premium subscription; cancel it in Google Play or the App Store.</p>' +
+                '<p><strong>To delete it, confirm with the same Google account:</strong></p>' +
+                '<div class="auth-google" data-auth-google><span class="auth-loading">Loading Google…</span></div></div>' +
+                '<p class="auth-error" data-auth-error role="alert" hidden></p>' +
+                '<button type="button" class="acct-keep">Keep my account</button></div>';
+            document.body.appendChild(modal);
+            modal.addEventListener('click', function (ev) { if (ev.target === modal || ev.target.closest('.auth-x, .acct-keep')) close(); });
+            document.addEventListener('keydown', onKey);
+            modal.querySelector('.auth-card').focus();
+            var slot = modal.querySelector('[data-auth-google]');
+            loadGis().then(function () {
+                if (!modal) return;
+                google.accounts.id.initialize({ client_id: clientId, callback: onDeleteCredential, ux_mode: 'popup', auto_select: false, login_hint: user.email });
+                slot.innerHTML = '';
+                google.accounts.id.renderButton(slot, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: 280 });
+            }).catch(function () { slot.innerHTML = ''; setError('Could not load Google. Check your internet connection and try again.'); });
+        }
+        function onDeleteCredential(resp) {
+            setError('');
+            fetch(FP.url('/api/v1/auth.php'), {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+                body: JSON.stringify({ action: 'delete', credential: resp && resp.credential })
+            }).then(function (r) { return r.json(); }).then(function (d) {
+                if (!d || !d.ok) throw new Error((d && d.error) || 'Your account could not be deleted.');
+                user = null;               // nothing may save into this browser after the wipe
+                FPStore.clearLocal();
+                if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+                var leave = function () { location.href = FP.url('/app'); };
+                if (!modal) { leave(); return; }
+                modal.querySelector('h2').textContent = 'Your account is deleted';
+                modal.querySelector('[data-auth-body]').innerHTML = '<p>Your plans and notes are gone from our server and this browser.</p>' +
+                    (d.app ? '<p>You also used the phone app. To remove your app sign-in too, sign in there once more and choose Delete account.</p>' : '');
+                modal.querySelector('.auth-x').remove();
+                var done = modal.querySelector('.acct-keep'); done.textContent = 'Done'; done.focus();
+                close = leave;
+            }).catch(function (e) { setError(e.message || 'Your account could not be deleted. Please try again.'); });
         }
         function onCredential(resp) {
             setError('');

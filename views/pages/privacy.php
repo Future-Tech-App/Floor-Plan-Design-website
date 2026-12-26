@@ -96,10 +96,12 @@ $mail = '<a href="mailto:' . e($site['support_email']) . '">' . e($site['support
         <h2 id="delete-account" style="scroll-margin-top:90px">9. Deleting your account and data</h2>
         <ul>
             <li><strong>One plan or note:</strong> delete it in the app or the web app. If you are signed out, a plan that is already in your account stays there, so sign in first.</li>
-            <li><strong>Your whole account:</strong> email <?= $mail ?> from the address you sign in with. We will delete your account and the plans and notes linked to it, including any profile in Google Firebase.</li>
+            <li><strong>Your whole account, by yourself:</strong> in an app that offers it, choose <strong>Delete account</strong> in your profile or the settings. In the web app, open the menu with your name at the top and choose <strong>Delete account</strong>. This deletes your account and all plans and notes saved in it from our server, for all your devices and the web, straight away.</li>
+            <li><strong>Your whole account, by email:</strong> write to <?= $mail ?> from the address you sign in with. You don't need the app for this.</li>
             <li><strong>Guests:</strong> delete your plans and notes in the app <strong>before</strong> you uninstall it. Uninstalling removes them from your device, but not our copies, and afterwards we usually can't tell which copies were yours.</li>
         </ul>
-        <p>We may ask you to confirm that an account is yours. We aim to complete requests within 30 days.</p>
+        <p>Deleting your account doesn't cancel a subscription; cancel it in Google Play or the App Store. Plans saved on a phone itself stay there until you delete them or uninstall the app. After a deletion we keep a scrambled copy of your app account ID for up to a year, only so that a phone that is still signed in can't bring the account back.</p>
+        <p>We may ask you to confirm that an account is yours. We aim to complete requests by email within 30 days.</p>
 
         <h2>10. Your rights</h2>
         <p>Depending on where you live, you may have the right to see, correct, delete or receive a copy of your personal information, to object to or limit how we use it, and to withdraw consent. Email <?= $mail ?> to use these rights. You can also complain to your local data protection authority.</p>

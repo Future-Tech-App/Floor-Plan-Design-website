@@ -118,7 +118,7 @@ final class GoogleAuth
     /** Google's current public keys, cached on disk until the time Google's Cache-Control allows. */
     private static function googleKeys(bool $refresh, string $certsUrl, string $cacheFile): array
     {
-        $file = ROOT_DIR . '/data/' . $cacheFile;
+        $file = dirname((string) config('db_path')) . '/' . $cacheFile;
         if (!$refresh && is_file($file)) {
             $cached = json_decode((string) file_get_contents($file), true);
             if (is_array($cached) && ($cached['expires'] ?? 0) > time()) {

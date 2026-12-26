@@ -322,19 +322,6 @@ final class AdminRepo
     /** Delete the account and everything saved under it (plans, notes, sign-ins). */
     public static function deleteWebUser(int $id): array
     {
-        $pdo = Database::pdo();
-        $pdo->beginTransaction();
-        try {
-            $plans = self::q('DELETE FROM plans WHERE user_id = :id', ['id' => $id])->rowCount();
-            $notes = self::q('DELETE FROM notes WHERE user_id = :id', ['id' => $id])->rowCount();
-            self::q('DELETE FROM user_sessions WHERE user_id = :id', ['id' => $id]);
-            self::q('DELETE FROM app_devices WHERE user_id = :id', ['id' => $id]);
-            self::q('DELETE FROM users WHERE id = :id', ['id' => $id]);
-            $pdo->commit();
-            return ['plans' => $plans, 'notes' => $notes];
-        } catch (Throwable $e) {
-            $pdo->rollBack();
-            throw $e;
-        }
+        return AccountDeletion::byId($id);
     }
 }

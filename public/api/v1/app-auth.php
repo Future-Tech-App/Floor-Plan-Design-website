@@ -6,6 +6,12 @@ declare(strict_types=1);
  *
  * POST sign-in:  {"client": "<hex>", "source": "android|ios", "token": "<Firebase ID token>", "name": "..."}
  * POST sign-out: {"client": "<hex>", "source": "android|ios", "signout": true}
+ * POST delete:   {"client": "<hex>", "source": "android|ios", "token": "<Firebase ID token>", "delete": true}
+ *   Deletes the token's account and everything saved under it, on every phone and the web. Needs a
+ *   sign-in within the last 10 minutes, else 401 with "reauth": true. {"ok": true, "deleted": true}, also
+ *   when it is already gone.
+ *   The app deletes the Firebase user itself afterwards.
+ * A phone still signed in to a deleted account gets 401 with "reauth": true until its user signs in again.
  * Reply: {"ok": true}  or  {"ok": false, "error": "..."}
  *
  * "client" is the private id the phone also uses for /api/v1/plans.php and notes.php.
@@ -68,8 +74,23 @@ try {
 if (!filter_var($claims['email'] ?? '', FILTER_VALIDATE_EMAIL)) {
     app_auth_error('Guests have no account to save.', 422);
 }
+if (($body['delete'] ?? false) === true) {
+    if (!AccountDeletion::isRecent($claims['auth_time'] ?? null)) {
+        json_response(['ok' => false, 'error' => 'Please sign in again to delete your account.', 'reauth' => true], 401);
+    }
+    try {
+        AccountDeletion::fromApp($claims);
+    } catch (Throwable $e) {
+        error_log('app-auth.php delete: ' . $e->getMessage());
+        app_auth_error('The account could not be deleted. Please try again.', 500);
+    }
+    // The apps wait for "deleted": an older version of this file answers a plain sign-in here.
+    json_response(['ok' => true, 'deleted' => true]);
+}
 try {
     AppAccounts::signIn($owner, $text('source'), $claims, $text('name'));
+} catch (DomainException) {
+    json_response(['ok' => false, 'error' => 'This account was deleted. Sign in again to start a new one.', 'reauth' => true], 401);
 } catch (Throwable $e) {
     error_log('app-auth.php: ' . $e->getMessage());
     app_auth_error('The sign-in could not be saved. Please try again.', 500);
