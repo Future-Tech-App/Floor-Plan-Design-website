@@ -109,7 +109,7 @@ switch ($path) {
     case '/premium':
         render('pages/premium', [
             'title'       => 'Premium Plans — ' . config('app_name'),
-            'description' => 'Floor Plan Premium: no ads, unlimited plans, all export formats and full AI tools. Weekly, monthly and yearly plans.',
+            'description' => 'Floor Plan Premium: no ads, unlimited plans, all export formats and full AI tools. 1 Day Pass, Monthly, 6 Months, Yearly or Lifetime.',
             'canonical'   => '/premium',
             'page'        => 'premium',
         ]);
