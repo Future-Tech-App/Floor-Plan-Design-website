@@ -3,7 +3,7 @@ $highlights = [
     ['pencil', 'Draw & design', 'Walls, rooms, doors, windows and furniture.'],
     ['calculator', 'Calculators', 'Bricks, concrete, paint, steel, areas and unit conversions.'],
     ['download', 'PNG & PDF export', 'Print-ready plans with measurements to share with anyone.'],
-    ['shield', 'Free account', 'Sign in with Google to save your plans and open them in any browser.'],
+    ['shield', 'Free account', 'Create a free account to save your plans and open them in any browser.'],
 ]; ?>
 <div class="page-body">
     <div class="a-container" style="text-align:center">

@@ -204,5 +204,6 @@ function app_auth_attrs(): string
 {
     $user = UserAuth::publicUser(UserAuth::current());
     return ' data-user="' . e((string) json_encode($user, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '"'
-        . ' data-google-client="' . e(GoogleAuth::configured() ? GoogleAuth::clientId() : '') . '"';
+        . ' data-google-client="' . e(GoogleAuth::configured() ? GoogleAuth::clientId() : '') . '"'
+        . ' data-firebase="' . e(AppAccounts::webKey()) . '" data-firebase-project="' . e(AppAccounts::projectId()) . '"';
 }

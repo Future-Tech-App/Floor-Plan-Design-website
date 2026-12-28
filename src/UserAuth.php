@@ -22,22 +22,18 @@ final class UserAuth
             return self::$user;
         }
         self::$loaded = true;
-        $id = (int) ($_SESSION['web_user'] ?? 0);
-        if ($id === 0 && ($token = (string) ($_COOKIE[self::COOKIE] ?? '')) !== '' && preg_match('/^[a-f0-9]{64}$/', $token)) {
+        // Always from the stored token, never from the PHP session, so that signing an account out
+        // everywhere (AppAccounts, AccountDeletion) works at once.
+        $id = 0;
+        if (($token = (string) ($_COOKIE[self::COOKIE] ?? '')) !== '' && preg_match('/^[a-f0-9]{64}$/', $token)) {
             $st = Database::pdo()->prepare("SELECT user_id FROM user_sessions WHERE token_hash = :h AND expires_at > datetime('now')");
             $st->execute(['h' => hash('sha256', $token)]);
             $id = (int) $st->fetchColumn();
-            if ($id > 0 && session_status() === PHP_SESSION_ACTIVE) {
-                $_SESSION['web_user'] = $id;
-            }
         }
         if ($id > 0) {
-            $st = Database::pdo()->prepare('SELECT id, email, name, picture FROM users WHERE id = :id');
+            $st = Database::pdo()->prepare('SELECT id, email, name, picture, provider, google_sub FROM users WHERE id = :id');
             $st->execute(['id' => $id]);
             self::$user = $st->fetch() ?: null;
-            if (self::$user === null) {
-                unset($_SESSION['web_user']); // account was deleted by an admin
-            }
         }
         return self::$user;
     }
@@ -65,15 +61,27 @@ final class UserAuth
         $st = $pdo->prepare('SELECT id FROM users WHERE google_sub = :s');
         $st->execute(['s' => (string) $claims['sub']]);
         $id = (int) $st->fetchColumn();
+        $pdo->prepare("UPDATE users SET provider = 'google' WHERE id = :id")->execute(['id' => $id]);
+        return self::start($id);
+    }
 
+    /** Sign in with verified Firebase claims (email and password, or Apple): the same account as in the apps. */
+    public static function loginWithFirebase(array $claims, string $name = ''): array
+    {
+        return self::start(AppAccounts::webSignIn($claims, $name));
+    }
+
+    private static function start(int $id): array
+    {
+        $pdo = Database::pdo();
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
-            $_SESSION['web_user'] = $id;
         }
         $token = bin2hex(random_bytes(32));
         $pdo->prepare("INSERT INTO user_sessions (user_id, token_hash, expires_at) VALUES (:u, :h, datetime('now', :d))")
             ->execute(['u' => $id, 'h' => hash('sha256', $token), 'd' => '+' . self::REMEMBER_DAYS . ' days']);
         self::setCookie($token, time() + self::REMEMBER_DAYS * 86400);
+        $_COOKIE[self::COOKIE] = $token;
         if (random_int(1, 20) === 1) {
             $pdo->exec("DELETE FROM user_sessions WHERE expires_at < datetime('now')");
         }
@@ -87,7 +95,7 @@ final class UserAuth
         if (preg_match('/^[a-f0-9]{64}$/', $token)) {
             Database::pdo()->prepare('DELETE FROM user_sessions WHERE token_hash = :h')->execute(['h' => hash('sha256', $token)]);
         }
-        unset($_SESSION['web_user']);
+        unset($_COOKIE[self::COOKIE]);
         self::setCookie('', time() - 3600);
         self::$user = null;
         self::$loaded = true;
@@ -96,7 +104,8 @@ final class UserAuth
     /** What the browser may know about the user. */
     public static function publicUser(?array $u): ?array
     {
-        return $u ? ['id' => (int) $u['id'], 'email' => $u['email'], 'name' => $u['name'], 'picture' => $u['picture']] : null;
+        return $u ? ['id' => (int) $u['id'], 'email' => $u['email'], 'name' => $u['name'], 'picture' => $u['picture'],
+            'method' => $u['provider'] !== '' ? $u['provider'] : (ctype_digit((string) $u['google_sub']) ? 'google' : 'password')] : null;
     }
 
     private static function setCookie(string $value, int $expires): void

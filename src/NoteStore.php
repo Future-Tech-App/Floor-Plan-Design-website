@@ -59,7 +59,7 @@ final class NoteStore
     public static function listForOwner(string $owner): array
     {
         return self::q(
-            "SELECT title, content, note_time updatedAt FROM notes WHERE owner = :o ORDER BY id LIMIT " . self::MAX_NOTES,
+            "SELECT title, content, category, note_time updatedAt FROM notes WHERE owner = :o ORDER BY id LIMIT " . self::MAX_NOTES,
             ['o' => $owner]
         )->fetchAll();
     }

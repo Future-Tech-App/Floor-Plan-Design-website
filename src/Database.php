@@ -24,6 +24,7 @@ final class Database
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
+            PDO::ATTR_STATEMENT_CLASS    => [OneRowStatement::class],
         ]);
         $pdo->exec('PRAGMA foreign_keys = ON');
         $pdo->exec('PRAGMA journal_mode = WAL');
@@ -197,6 +198,9 @@ final class Database
         if (!in_array('email_verified', $cols, true)) {
             $pdo->exec('ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1');
         }
+        if (!in_array('provider', $cols, true)) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN provider TEXT NOT NULL DEFAULT ''"); // last sign-in: google, password or apple
+        }
         $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase ON users (firebase_uid)');
         // Which account each phone is signed in to. owner = same hash as plans.
         $pdo->exec(<<<SQL
@@ -218,5 +222,31 @@ final class Database
         // Plans that follow an app account between phones.
         PlanSync::migrate($pdo);
         AccountDeletion::migrate($pdo);
+    }
+}
+
+/**
+ * fetch() and fetchColumn() read one row and close the query. A query left open keeps SQLite's snapshot,
+ * and the next write in the same request then fails at once with "database is locked" if another request
+ * wrote in between. For several rows use fetchAll().
+ */
+final class OneRowStatement extends PDOStatement
+{
+    protected function __construct()
+    {
+    }
+
+    public function fetch(int $mode = PDO::FETCH_DEFAULT, int $cursorOrientation = PDO::FETCH_ORI_NEXT, int $cursorOffset = 0): mixed
+    {
+        $row = parent::fetch($mode, $cursorOrientation, $cursorOffset);
+        $this->closeCursor();
+        return $row;
+    }
+
+    public function fetchColumn(int $column = 0): mixed
+    {
+        $value = parent::fetchColumn($column);
+        $this->closeCursor();
+        return $value;
     }
 }

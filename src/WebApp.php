@@ -11,26 +11,37 @@ declare(strict_types=1);
  */
 final class WebApp
 {
-    /** Tools shown on the dashboard, in the same order and groups as the app. */
+    /** Dashboard tools: [name, icon, colour, path], in the Android app's order and colours. */
     public static function tools(): array
     {
         return [
-            'design' => [
-                ['draw', 'Draw', 'Walls, rooms, doors, windows & furniture', 'pencil', '/app/editor'],
-                ['ai', 'AI Floor Plans', 'Generate a layout from a short description', 'sparkles', '/app/ai'],
-                ['analyzer', 'AI Analyzer', 'Detect rooms in a photo of a floor plan', 'image', '/app/ai/analyzer'],
-                ['view3d', '3D View', 'Walk through any saved plan in 3D', 'cube', '/app/plans'],
-                ['templates', 'Templates', 'Ready-made 1, 2 & 3 bedroom layouts', 'home', '/app/templates'],
-                ['plans', 'Saved Plans', 'Open, rename, duplicate or download plans', 'layers', '/app/plans'],
-                ['notes', 'Notes', 'Project notes and annotations', 'note', '/app/notes'],
-                ['export', 'Export', 'Download your plans as PDF or image', 'download', '/app/plans'],
-            ],
-            'measure' => [
-                ['construction', 'Construction Calculator', 'Bricks, concrete, paint, tiles & costs', 'calculator', '/app/calculators'],
-                ['area', 'Area Calculator', 'Areas and perimeters of common room shapes', 'ruler', '/app/calculators/area'],
-                ['converters', 'Unit Converters', 'Length, area, volume, weight and more', 'globe', '/app/calculators#converter'],
-            ],
+            ['Construction Calculator', 'calculator', '#d9820f', '/app/calculators'],
+            ['Area Calculator', 'ruler', '#0b98ac', '/app/calculators/area'],
+            ['Unit Converters', 'globe', '#5c6bc0', '/app/calculators#converter'],
+            ['Notes', 'note', '#3d7ec0', '/app/notes'],
+            ['Saved Plans', 'layers', '#c08a00', '/app/plans'],
+            ['Templates', 'home', '#9b3fb5', '/app/templates'],
+            ['3D View', 'cube', '#1b8a7f', '/app/plans'],
+            ['Export', 'download', '#38873c', '/app/plans'],
         ];
+    }
+
+    /** A few templates of every size for the dashboard strip. */
+    private static function featuredTemplates(): array
+    {
+        $byCat = [];
+        foreach (self::templates() as $t) {
+            $byCat[$t['cat']][] = $t;
+        }
+        $out = [];
+        for ($i = 0; $i < 4; $i++) {
+            foreach ($byCat as $list) {
+                if (isset($list[$i])) {
+                    $out[] = $list[$i];
+                }
+            }
+        }
+        return $out;
     }
 
     /** Route /app/… requests. $sub is the path after "/app" ("/" for the dashboard). */
@@ -40,7 +51,7 @@ final class WebApp
         $base = ['site_section' => 'app'];
 
         if ($sub === '/') {
-            self::page('app/dashboard', 'Floor Plan Designer', 'dashboard', $base + ['tools' => self::tools()]);
+            self::page('app/dashboard', 'Floor Plan Designer', 'dashboard', $base + ['canonical' => '/app', 'description' => 'Draw floor plans in your browser, start from a template, see your home in 3D and work out building materials with free calculators.', 'tools' => self::tools(), 'templates' => self::featuredTemplates()]);
             return;
         }
         if ($sub === '/editor') {
@@ -52,27 +63,34 @@ final class WebApp
             return;
         }
         if ($sub === '/templates') {
-            self::page('app/templates', 'Templates', 'templates', $base + ['templates' => self::templates()]);
+            self::page('app/templates', 'Templates', 'templates', $base + ['canonical' => '/app/templates', 'description' => 'Ready-made 1, 2 and 3 bedroom apartment floor plans. Pick a template to start your own home design in the browser.', 'templates' => self::templates()]);
             return;
         }
         if ($sub === '/plans') {
-            self::page('app/plans', 'Saved Plans', 'plans', $base);
+            self::page('app/plans', 'Saved Plans', 'plans', $base + ['canonical' => '/app/plans', 'description' => 'Your saved floor plans: open, rename, copy, export or delete them.']);
+            return;
+        }
+        if ($sub === '/account') {
+            header('Cache-Control: private, no-store');
+            self::page('app/account', 'Account', 'account', $base + ['noindex' => true, 'user' => UserAuth::publicUser(UserAuth::current())]);
             return;
         }
         if ($sub === '/notes') {
-            self::page('app/notes', 'Notes', 'notes', $base);
+            self::page('app/notes', 'Notes', 'notes', $base + ['canonical' => '/app/notes', 'description' => 'Keep notes about your home project next to your floor plans.']);
             return;
         }
         if ($sub === '/about') {
-            self::page('app/about', 'About', 'about', $base);
+            self::page('app/about', 'About', 'about', $base + ['canonical' => '/app/about', 'description' => 'About Floor Plan Designer: a floor plan and home design tool for the web, Android and iOS.']);
             return;
         }
         if ($sub === '/ai' || $sub === '/ai/analyzer') {
-            self::page($sub === '/ai' ? 'app/ai_generator' : 'app/ai_analyzer', $sub === '/ai' ? 'AI Floor Plans' : 'AI Analyzer', 'ai', $base);
+            self::page($sub === '/ai' ? 'app/ai_generator' : 'app/ai_analyzer', $sub === '/ai' ? 'AI Floor Plan' : 'AI Analyzer', 'ai', $base + ['canonical' => '/app' . $sub, 'description' => $sub === '/ai'
+                ? 'Describe your home in your own words and get a floor plan with rooms, doors and windows that you can edit.'
+                : 'Upload a photo or drawing of a floor plan and get its rooms, sizes and an editable plan.']);
             return;
         }
         if ($sub === '/calculators') {
-            self::page('app/calculators/index', 'Construction Calculator', 'calculators', $base + ['hub' => Calculators::hub()]);
+            self::page('app/calculators/index', 'Construction Calculator', 'calculators', $base + ['canonical' => '/app/calculators', 'description' => 'Free construction calculators for bricks, concrete, steel, paint, plaster, area and cost, plus unit converters.', 'hub' => Calculators::hub()]);
             return;
         }
         if (preg_match('#^/calculators/([a-z0-9_]+)$#', $sub, $m)) {
@@ -81,7 +99,7 @@ final class WebApp
                 abort(404, 'That calculator does not exist.');
             }
             $result = Calculators::compute($calc, $_GET);
-            self::page('app/calculators/show', $calc['title'], 'calculators', $base + ['calc' => $calc, 'result' => $result]);
+            self::page('app/calculators/show', $calc['title'], 'calculators', $base + ['canonical' => '/app/calculators/' . $calc['id'], 'description' => $calc['intro'], 'calc' => $calc, 'result' => $result]);
             return;
         }
         abort(404, 'The page you are looking for does not exist.');
@@ -127,17 +145,27 @@ final class WebApp
         ];
     }
 
-    /** Template images shipped with the app (public/assets/app/templates). */
+    /** The editable plan behind each template picture, by Android's picture name (see templates.js). */
+    public static function templatePlans(): array
+    {
+        $json = @file_get_contents(ROOT_DIR . '/public/assets/app/templates/plans.json');
+        $plans = $json === false ? null : json_decode($json, true);
+        return is_array($plans) ? $plans : [];
+    }
+
+    /** Template images shipped with the app (public/assets/app/templates). 'plan' is null for a picture only. */
     public static function templates(): array
     {
         $dir = ROOT_DIR . '/public/assets/app/templates';
         $names = ['1bed' => '1 Bed Apartment', '2bed' => '2 Bed Apartment', '3bed' => '3 Bed Apartment'];
+        $plans = self::templatePlans();
         $out = [];
         foreach (glob($dir . '/*') ?: [] as $file) { // GLOB_BRACE is missing on some hosts
             if (!preg_match('/^(\dbed)-(\d+)\.(jpe?g|png|webp)$/', basename($file), $m)) {
                 continue;
             }
-            $out[] = ['cat' => $m[1], 'num' => (int) $m[2], 'file' => basename($file), 'name' => $names[$m[1]] . ' - Plan ' . $m[2]];
+            $out[] = ['cat' => $m[1], 'num' => (int) $m[2], 'file' => basename($file), 'name' => $names[$m[1]] . ' - Plan ' . $m[2],
+                'plan' => $plans[$m[1][0] . ' bed FloorPlan ' . $m[2]] ?? null];
         }
         usort($out, static fn ($a, $b) => [$a['cat'], $a['num']] <=> [$b['cat'], $b['num']]);
         return $out;

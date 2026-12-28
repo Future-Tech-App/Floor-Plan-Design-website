@@ -45,11 +45,16 @@ return [
     'ai_rate_limit'  => ['max' => 30, 'window_minutes' => 60],
 
     // Web app sign-in: OAuth client id from Google Cloud Console ("Web application").
-    // It can also be set in Admin → Site Settings, which overrides this value.
-    'google_client_id' => '',
+    // It can also be set in Admin → Site Settings, which overrides this value. Public, not a secret. This is the
+    // web client of the apps' Firebase project; the site's address must be in its Authorized JavaScript origins.
+    'google_client_id' => '125958648919-c9qn3bbuqi0e7en8kp4ko5nsnumegvt2.apps.googleusercontent.com',
 
     // Firebase project the Android/iOS apps sign in with (/api/v1/app-auth.php)
     'firebase_project_id' => 'floor-plan-7d992',
+    // The same project's key for browsers: email accounts and Apple in the web app. Public, not a secret (every
+    // app contains it). Empty turns both off. Apple also needs the site's address under Firebase console →
+    // Authentication → Settings → Authorized domains.
+    'firebase_web_key' => 'AIzaSyDPvdVtpBGT7r_5LOsEZidfReSvWlRPB_0',
 
     // Admin area
     'admin_session_minutes' => 120,

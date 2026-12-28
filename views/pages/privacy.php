@@ -3,7 +3,7 @@
 $bannerTitle  = 'Privacy Policy';
 $bannerImage  = 'interior/banner-plan.jpg';
 $bannerKicker = 'Legal';
-$bannerLead   = 'Last updated: December 26, 2026';
+$bannerLead   = 'Last updated: December 28, 2026';
 require ROOT_DIR . '/views/partials/page_banner.php';
 $mail = '<a href="mailto:' . e($site['support_email']) . '">' . e($site['support_email']) . '</a>';
 ?>
@@ -14,8 +14,8 @@ $mail = '<a href="mailto:' . e($site['support_email']) . '">' . e($site['support
 
         <h2>1. The short version</h2>
         <ul>
-            <li>In the apps an account is <strong>optional</strong>. In the web app you can draw without one, and sign in with Google when you want to save.</li>
-            <li>Your floor plans and notes are <strong>saved on our server</strong> so you don't lose them. Our team can view them.</li>
+            <li>In the apps an account is <strong>optional</strong>. In the web app you can draw without one, and sign in with Apple, Google or your email when you want to save.</li>
+            <li>Your floor plans and notes are <strong>saved on our server</strong> so you don't lose them, unless your app keeps them only on your device (see section 2). Our team can view the copies on our server.</li>
             <li>The free apps show ads. The web app and this website have <strong>no ads</strong>.</li>
             <li>AI features send what you type or upload to an AI provider, and only when you use them.</li>
             <li>We don't sell your plans, notes or account details, and we never ask for your phone number, postal address or precise location.</li>
@@ -23,10 +23,12 @@ $mail = '<a href="mailto:' . e($site['support_email']) . '">' . e($site['support
         </ul>
 
         <h2>2. Floor plans and notes</h2>
-        <p>When you save a floor plan in the apps or the web app, a copy of it (its name, walls, rooms, doors, windows, furniture, labels and other drawing details) is sent to our server. When you save or delete a note, your current list of notes (title, text and category) is sent as well. We use these copies to keep your work safe, to give it back to you and to understand how our products are used.</p>
+        <p>When you save a floor plan in the web app, or in the apps in the cases below, a copy of it (its name, walls, rooms, doors, windows, furniture, labels and other drawing details) is sent to our server. When you save or delete a note, your current list of notes (title, text and category) is sent as well. We use these copies to keep your work safe, to give it back to you and to understand how our products are used.</p>
         <ul>
-            <li><strong>As a guest in the apps,</strong> your plans and notes are linked to a random ID that your device creates. We store only a scrambled (hashed) version of that ID, and nothing with the copy that identifies you, unless you wrote it in a plan or note yourself.</li>
-            <li><strong>Signed in to the apps,</strong> your plans are kept in your account. Other devices signed in to the same account with the same kind of app (Android or iOS) can download, change and delete them. Plans and notes you saved on that device as a guest are added to your account when you sign in.</li>
+            <li><strong>As a guest in newer versions of the apps,</strong> your plans and notes stay on your device. “Sync my plans” is off while you are signed out, and the app doesn’t send them to us. They are sent when you sign in and sync is on. If an older version already sent a copy, deleting a plan in the app also deletes our copy of that plan, and changing or deleting any note deletes our copy of all your notes.</li>
+            <li><strong>Signed in to a newer version of the apps with sync off,</strong> new and changed plans and notes stay on your device. Deleting a plan still deletes our copy. Our last copy of your notes, including notes you deleted since, stays in your account until you turn sync on again or delete your account.</li>
+            <li><strong>As a guest in older versions of the apps,</strong> a copy of your plans and notes is sent to our server and linked to a random ID that your device creates. We store only a scrambled (hashed) version of that ID, and nothing with the copy that identifies you, unless you wrote it in a plan or note yourself. Updating the app doesn’t by itself delete copies that were sent earlier.</li>
+            <li><strong>Signed in to the apps,</strong> your plans are kept in your account. Other devices signed in to the same account with the same kind of app (Android or iOS) can download, change and delete them. If you sign in to the web app with the same account, it shows these plans too; what you change there is saved as a separate copy. Plans and notes you saved on that device as a guest are added to your account when you sign in.</li>
             <li><strong>In the web app,</strong> plans and notes are kept in your account and appear in every browser where you sign in.</li>
         </ul>
         <p>When you delete a plan while signed in, we delete our copy. For the apps we also remember the ID of the deleted plan, but not its contents, so that it is removed from your other devices.</p>
@@ -35,7 +37,12 @@ $mail = '<a href="mailto:' . e($site['support_email']) . '">' . e($site['support
         <h3>In the apps</h3>
         <p>Sign-in is provided by Google's Firebase Authentication. You can use an email address and password, or another option the app offers, such as Google. Firebase handles your password; we never see it. When you are signed in, our server stores your name, email address, account ID, profile photo link (if you use Google), the dates you joined and last signed in, and which account your device is signed in to.</p>
         <h3>In the web app</h3>
-        <p>To save, you sign in with Google. When you open the sign-in box, your browser loads Google's sign-in script, and Google tells us your name, email address, profile photo link and Google account ID. We store these with the dates you joined and last signed in. If you use the same Google account in the apps, both are treated as one account.</p>
+        <p>To save, you create an account with your email address and a password, or sign in with Apple or Google. When you open the sign-in box, your browser loads sign-in scripts from Google; these also open Apple's sign-in window if you choose Apple.</p>
+        <ul>
+            <li><strong>Google</strong> tells us your name, email address, profile photo link and Google account ID.</li>
+            <li><strong>Email and Apple</strong> use Google's Firebase Authentication, as in the apps. Your password goes from your browser straight to Firebase; we never see it. With Apple you can choose to hide your real email address.</li>
+        </ul>
+        <p>We store these details with the dates you joined and last signed in. If you use the same account in the apps and the web app, both are treated as one account.</p>
         <h3>How we use account details</h3>
         <p>We use them to run your account, to keep your plans and notes together and, if needed, to contact you about your account or a question you sent us. We don't use them for advertising. Our team can see your name and email next to your saved plans and notes.</p>
         <p>When you sign out of an app, new backups from that device are no longer linked to your account. What is already in your account stays there. Signing out of the web app removes your plans and notes from that browser; they stay in your account.</p>
@@ -98,7 +105,7 @@ $mail = '<a href="mailto:' . e($site['support_email']) . '">' . e($site['support
             <li><strong>One plan or note:</strong> delete it in the app or the web app. If you are signed out, a plan that is already in your account stays there, so sign in first.</li>
             <li><strong>Your whole account, by yourself:</strong> in an app that offers it, choose <strong>Delete account</strong> in your profile or the settings. In the web app, open the menu with your name at the top and choose <strong>Delete account</strong>. This deletes your account and all plans and notes saved in it from our server, for all your devices and the web, straight away.</li>
             <li><strong>Your whole account, by email:</strong> write to <?= $mail ?> from the address you sign in with. You don't need the app for this.</li>
-            <li><strong>Guests:</strong> delete your plans and notes in the app <strong>before</strong> you uninstall it. Uninstalling removes them from your device, but not our copies, and afterwards we usually can't tell which copies were yours.</li>
+            <li><strong>Guests:</strong> delete your plans and notes in the app <strong>before</strong> you uninstall it. Uninstalling removes them from your device, but not copies that were sent to us, and afterwards we usually can't tell which copies were yours.</li>
         </ul>
         <p>Deleting your account doesn't cancel a subscription; cancel it in Google Play or the App Store. Plans saved on a phone itself stay there until you delete them or uninstall the app. After a deletion we keep a scrambled copy of your app account ID for up to a year, only so that a phone that is still signed in can't bring the account back.</p>
         <p>We may ask you to confirm that an account is yours. We aim to complete requests by email within 30 days.</p>

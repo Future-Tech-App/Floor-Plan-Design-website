@@ -63,6 +63,9 @@ jobs:
       - name: Account deletion
         run: php tests/account-deletion.php
 
+      - name: Web app sign-in
+        run: php tests/web-sign-in.php
+
       - name: Smoke test with the built-in server
         run: |
           printf "<?php return ['db_path' => '%s/test.sqlite'];\n" "$RUNNER_TEMP" > config/local.php
@@ -97,6 +100,8 @@ jobs:
           # AI generator works without a key (built-in layout engine)
           body=$(curl -s -X POST -H 'Content-Type: application/json' -d '{"description":"3 bedroom house with car porch"}' http://127.0.0.1:8080/api/v1/generate-plan.php)
           if printf '%s' "$body" | grep -q '"ok": *true'; then echo "200 /api/v1/generate-plan.php"; else echo "FAIL generate-plan: ${body:0:200}"; fail=1; fi
+          body=$(curl -s -X POST -H 'Content-Type: application/json' -d '{"calc":"brick","entries":[{"length":"400","height":"300"}]}' http://127.0.0.1:8080/api/v1/calc.php)
+          if printf '%s' "$body" | grep -q 'Total Bricks'; then echo "200 /api/v1/calc.php"; else echo "FAIL calc: ${body:0:200}"; fail=1; fi
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/does-not-exist)
           echo "$code /does-not-exist (expect 404)"; [ "$code" = "404" ] || fail=1
           if grep -iE 'warning|fatal|error' "$RUNNER_TEMP/server.log"; then fail=1; fi

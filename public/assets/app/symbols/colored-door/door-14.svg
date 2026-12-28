@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 10">
+  <defs><style>.wo1{fill:#d15400}.wo2{fill:#fff}</style></defs>
+  <g id="Wall_Opening">
+    <rect class="wo1" x="0" y="3" width="18" height="4"/>
+    <rect class="wo1" x="42" y="3" width="18" height="4"/>
+    <rect class="wo2" x="1" y="4" width="16" height="2"/>
+    <rect class="wo2" x="43" y="4" width="16" height="2"/>
+    <line x1="18" y1="0" x2="18" y2="10" stroke="#d15400" stroke-width="1.5"/>
+    <line x1="42" y1="0" x2="42" y2="10" stroke="#d15400" stroke-width="1.5"/>
+  </g>
+</svg>

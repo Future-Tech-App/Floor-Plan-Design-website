@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+  <defs><style>.rv1{fill:#d15400}.rv2{fill:#fff}</style></defs>
+  <g id="Revolving_Door">
+    <circle class="rv2" cx="25" cy="25" r="22"/>
+    <circle class="rv1" cx="25" cy="25" r="22" fill="none" stroke="#d15400" stroke-width="2"/>
+    <circle class="rv1" cx="25" cy="25" r="3"/>
+    <line x1="25" y1="3" x2="25" y2="25" stroke="#d15400" stroke-width="2"/>
+    <line x1="25" y1="25" x2="25" y2="47" stroke="#d15400" stroke-width="2"/>
+    <line x1="3" y1="25" x2="25" y2="25" stroke="#d15400" stroke-width="2"/>
+    <line x1="25" y1="25" x2="47" y2="25" stroke="#d15400" stroke-width="2"/>
+    <rect class="rv1" x="0" y="22" width="5" height="6" rx="1"/>
+    <rect class="rv1" x="45" y="22" width="5" height="6" rx="1"/>
+  </g>
+</svg>

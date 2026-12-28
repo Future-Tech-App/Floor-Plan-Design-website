@@ -1,18 +1,18 @@
 <?php /** Calculator hub. @var array $hub */
-$headLead = 'Estimate materials and costs, work out areas, and convert units. Every result is calculated on our server — nothing to install.';
-require ROOT_DIR . '/views/app/_head.php';
+$headLead = 'Materials, costs, areas and unit conversions';
 $known = ['pencil', 'cube', 'calculator', 'ruler', 'layers', 'home', 'compass', 'level', 'globe', 'zap', 'clock', 'chair', 'image'];
 $tabs = $hub['tabs'] ?? [];
+if (count($tabs) > 1) {
+    $headBottom = '<div class="tabs glass-tabs" data-tabs role="tablist">';
+    foreach ($tabs as $i => $tab) {
+        $headBottom .= '<button type="button" role="tab" data-tab="' . e($tab['id']) . '" class="' . ($i ? '' : 'is-active') . '" aria-selected="' . ($i ? 'false' : 'true') . '">' . e($tab['name']) . '</button>';
+    }
+    $headBottom .= '</div>';
+}
+require ROOT_DIR . '/views/app/_head.php';
 ?>
 <div class="page-body">
     <div class="a-container">
-        <?php if (count($tabs) > 1): ?>
-            <div class="tabs" data-tabs role="tablist">
-                <?php foreach ($tabs as $i => $tab): ?>
-                    <button type="button" role="tab" data-tab="<?= e($tab['id']) ?>" class="<?= $i === 0 ? 'is-active' : '' ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"><?= e($tab['name']) ?></button>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
         <?php foreach ($tabs as $i => $tab): ?>
             <section data-tab-panel="<?= e($tab['id']) ?>"<?= $i ? ' hidden' : '' ?> aria-label="<?= e($tab['name']) ?>">
                 <div class="calc-grid">

@@ -24,6 +24,9 @@ declare(strict_types=1);
  * POST one:    {"client": "<hex>", "source": "android|ios", "get": "<plan id>"} → {"ok": true, "version", "plan": {...}} or 404
  * GET  list:   ?list=1        → {"ok": true, "plans": [{"id", "name", "modifiedAt"}]}   (web, signed in)
  * GET  one:    ?id=<plan id>  → {"ok": true, "plan": {...}}                              (web, signed in)
+ * GET  phone list: ?phone=1   → {"ok": true, "plans": [{"id", "name", "source", "version", "floors", "rooms", "modifiedAt"}]}
+ * GET  phone plan: ?phone=android|ios&id=<plan id> → {"ok": true, "version", "plan": {... as the app sent it}}
+ *   (web, signed in: the same account's plans from the apps, read only)
  * Reply:  {"ok": true, ...}  or  {"ok": false, "error": "..."}
  */
 require dirname(__DIR__, 3) . '/src/bootstrap.php';
@@ -55,7 +58,19 @@ if ($method === 'GET') {
         plans_error('Sign in to see your plans.', 401);
     }
     $owner = PlanStore::userOwner($userId);
-    $planId = (string) ($_GET['id'] ?? '');
+    $planId = is_string($_GET['id'] ?? '') ? (string) ($_GET['id'] ?? '') : '';
+    if (isset($_GET['phone'])) {
+        if ($planId === '') {
+            json_response(['ok' => true, 'plans' => PlanSync::webList($userId)]);
+        }
+        $found = in_array($_GET['phone'], PlanSync::SOURCES, true) ? PlanSync::get($userId, $_GET['phone'], $planId) : null;
+        if ($found === null) {
+            plans_error('Plan not found.', 404);
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        echo '{"ok":true,"version":' . $found[0] . ',"plan":' . $found[1] . '}';
+        exit;
+    }
     if ($planId !== '') {
         $plan = PlanStore::findForOwner($owner, $planId);
         $plan === null ? plans_error('Plan not found.', 404) : json_response(['ok' => true, 'plan' => $plan]);

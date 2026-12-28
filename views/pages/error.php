@@ -7,7 +7,7 @@
         <p class="page-banner-lead" style="margin:0 auto 26px"><?= e($message ?: 'Something went wrong.') ?></p>
         <div class="cta-row" style="justify-content:center">
             <a class="btn btn-light" href="<?= e(url('/')) ?>">Back to home</a>
-            <a class="btn btn-outline-light" href="<?= e(url('/app/')) ?>">Open the web app</a>
+            <a class="btn btn-outline-light" href="<?= e(url('/app')) ?>">Open the web app</a>
         </div>
     </div>
 </section>

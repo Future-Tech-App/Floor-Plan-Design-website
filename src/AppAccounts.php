@@ -30,6 +30,12 @@ final class AppAccounts
         return trim((string) config('firebase_project_id', ''));
     }
 
+    /** The Firebase key browsers use, or '' when the web app offers only Google. */
+    public static function webKey(): string
+    {
+        return self::projectId() === '' ? '' : trim((string) config('firebase_web_key', ''));
+    }
+
     /** Returns the claims of a Firebase ID token for our project, or throws RuntimeException. */
     public static function verify(string $jwt, ?int $now = null): array
     {
@@ -70,6 +76,24 @@ final class AppAccounts
             // What the phone saved before anyone signed in. Another user's data stays theirs.
             PlanSync::adopt($owner, $id);
             self::q('UPDATE notes SET user_id = :u WHERE owner = :o AND user_id IS NULL', ['u' => $id, 'o' => $owner]);
+            $pdo->exec('COMMIT');
+            return $id;
+        } catch (Throwable $e) {
+            $pdo->exec('ROLLBACK');
+            throw $e;
+        }
+    }
+
+    /** The same account in the web app: creates or updates it and returns its id. */
+    public static function webSignIn(array $claims, string $name = ''): int
+    {
+        $pdo = Database::pdo();
+        $pdo->exec('BEGIN IMMEDIATE');
+        try {
+            if (AccountDeletion::isBlocked($claims)) {
+                throw new DomainException('This account was deleted.');
+            }
+            $id = self::upsert($claims, $name);
             $pdo->exec('COMMIT');
             return $id;
         } catch (Throwable $e) {
@@ -121,15 +145,23 @@ final class AppAccounts
             $id = (int) Database::pdo()->lastInsertId();
         }
 
+        $verified = ($claims['email_verified'] ?? false) === true;
+        if ($verified && !(int) self::q('SELECT email_verified FROM users WHERE id = :id', ['id' => $id])->fetchColumn()) {
+            // Until now anyone could have registered this address. Its owner has just proved it is theirs,
+            // so browsers that were signed in before are signed out.
+            self::q('DELETE FROM user_sessions WHERE user_id = :id', ['id' => $id]);
+        }
+        $provider = ['google.com' => 'google', 'apple.com' => 'apple', 'password' => 'password'][$claims['firebase']['sign_in_provider'] ?? ''] ?? '';
         $tokenName = trim((string) ($claims['name'] ?? ''));
         $picture = (string) ($claims['picture'] ?? '');
         self::q(
             "UPDATE users SET firebase_uid = :uid, google_sub = COALESCE(:g, google_sub), email = :e, email_verified = :v,
-               name = COALESCE(NULLIF(:n, ''), name), picture = COALESCE(NULLIF(:p, ''), picture), last_login_at = datetime('now')
+               name = COALESCE(NULLIF(:n, ''), name), picture = COALESCE(NULLIF(:p, ''), picture),
+               provider = COALESCE(NULLIF(:w, ''), provider), last_login_at = datetime('now')
              WHERE id = :id",
             [
                 'uid' => $uid, 'g' => $google, 'e' => mb_substr((string) $claims['email'], 0, 190),
-                'v' => ($claims['email_verified'] ?? false) === true ? 1 : 0,
+                'v' => $verified ? 1 : 0, 'w' => $provider,
                 'n' => mb_substr($tokenName !== '' ? $tokenName : trim($name), 0, 120),
                 'p' => preg_match('#^https://[a-z0-9.-]+\.googleusercontent\.com/#i', $picture) ? $picture : '', 'id' => $id,
             ]

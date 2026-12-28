@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 30">
+  <defs><style>.sd1{fill:#000000}.sd2{fill:#fff}</style></defs>
+  <g id="Sliding_Door">
+    <rect class="sd1" x="0" y="24" width="70" height="4" rx="1"/>
+    <rect class="sd2" x="2" y="25" width="66" height="2"/>
+    <rect class="sd1" x="5" y="4" width="28" height="22" rx="2"/>
+    <rect class="sd2" x="7" y="6" width="24" height="18" rx="1"/>
+    <rect class="sd1" x="37" y="4" width="28" height="22" rx="2"/>
+    <rect class="sd2" x="39" y="6" width="24" height="18" rx="1"/>
+    <path class="sd1" d="M30,8h10v2H30V8Z" opacity=".6"/>
+    <rect class="sd1" x="0" y="0" width="70" height="4" rx="1"/>
+    <rect class="sd2" x="2" y="1" width="66" height="2"/>
+    <line x1="35" y1="4" x2="35" y2="24" stroke="#000000" stroke-width="1" stroke-dasharray="2,2"/>
+  </g>
+</svg>

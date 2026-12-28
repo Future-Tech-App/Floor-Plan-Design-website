@@ -1,11 +1,12 @@
 <?php /** One calculator: form (GET) + server-side results. @var array $calc  @var array $result */
 $headLead = $calc['intro'] ?? null;
+$headBack = [url('/app/calculators') . '#' . (string) ($calc['tab'] ?? ''), 'All calculators'];
+$headActions = '<button type="button" class="ph-btn ph-btn-glass" id="calc-history">' . icon('clock') . ' History</button>';
 require ROOT_DIR . '/views/app/_head.php';
 $values = $result['values'] ?? [];
 $errors = $result['errors'] ?? [];
 $submitted = !empty($result['submitted']);
 $self = url('/app/calculators/' . $calc['id']);
-$live = ($calc['tab'] ?? '') === 'converter';
 $unitLabel = static function (array $in) use ($calc, $values): string {
     if (!empty($in['unit_from'])) {
         foreach ($calc['inputs'] as $o) {
@@ -21,10 +22,9 @@ $fmtVal = static fn ($v): string => is_float($v) || is_int($v) ? rtrim(rtrim(num
 ?>
 <div class="page-body">
     <div class="a-container">
-        <p style="margin:0 0 20px"><a href="<?= e(url('/app/calculators')) ?>#<?= e((string) ($calc['tab'] ?? '')) ?>">← All calculators</a></p>
         <div class="calc-layout">
-            <form class="panel" method="get" action="<?= e($self) ?>" id="calc-form" novalidate<?= $live ? ' data-live' : '' ?>>
-                <h2><?= e($calc['title']) ?></h2>
+            <form class="panel" method="get" action="<?= e($self) ?>" id="calc-form" novalidate
+                  data-calc="<?= e($calc['id']) ?>" data-title="<?= e($calc['title']) ?>" data-api="<?= e(url('/api/v1/calc.php')) ?>"<?= isset($_GET['calc']) ? ' data-submitted' : '' ?>>
                 <input type="hidden" name="calc" value="1">
                 <div class="form-grid">
                     <?php foreach ($calc['inputs'] as $in):
@@ -83,6 +83,7 @@ $fmtVal = static fn ($v): string => is_float($v) || is_int($v) ? rtrim(rtrim(num
 
             <section class="results" aria-live="polite" id="results">
                 <h2>Results</h2>
+                <div id="results-body">
                 <?php if (!$submitted): ?>
                     <p>Fill in the form and press <strong style="color:#fff">Calculate</strong> to see the estimate.</p>
                 <?php elseif ($errors): ?>
@@ -97,44 +98,10 @@ $fmtVal = static fn ($v): string => is_float($v) || is_int($v) ? rtrim(rtrim(num
                     </dl>
                 <?php endif; ?>
                 <?php if ($submitted && !$errors && !empty($result['note'])): ?><p class="result-note"><?= e($result['note']) ?></p><?php endif; ?>
-                <?php if ($submitted && !$errors && !empty($result['rows'])): ?>
-                    <div class="form-actions"><button type="button" class="btn btn-ghost-light" onclick="window.print()"><?= icon('download') ?> Print / Save PDF</button></div>
-                <?php endif; ?>
+                </div>
+                <div class="form-actions" id="calc-print"<?= $submitted && !$errors && !empty($result['rows']) ? '' : ' hidden' ?>><button type="button" class="btn btn-ghost-light btn-sm" onclick="window.print()"><?= icon('download') ?> Print / Save PDF</button></div>
             </section>
         </div>
     </div>
 </div>
-<script>
-// Show or hide fields that depend on another choice (works without JS too: all fields are then shown).
-(function () {
-    var form = document.getElementById('calc-form');
-    function current(name) {
-        var el = form.querySelector('[name="' + name + '"]:checked') || form.querySelector('select[name="' + name + '"]');
-        return el ? el.value : null;
-    }
-    function update() {
-        form.querySelectorAll('[data-show-if]').forEach(function (f) {
-            var rule = JSON.parse(f.getAttribute('data-show-if')), ok = true;
-            Object.keys(rule).forEach(function (k) {
-                var want = rule[k], have = current(k);
-                if (Array.isArray(want) ? want.map(String).indexOf(have) === -1 : String(want) !== have) ok = false;
-            });
-            f.hidden = !ok;
-            f.querySelectorAll('input,select').forEach(function (i) { i.disabled = !ok; });
-        });
-        form.querySelectorAll('[data-unit-from]').forEach(function (u) {
-            var src = form.querySelector('[name="' + u.getAttribute('data-unit-from') + '"]:checked') || form.querySelector('select[name="' + u.getAttribute('data-unit-from') + '"]');
-            if (!src) return;
-            var text = src.tagName === 'SELECT' ? src.options[src.selectedIndex].text : src.nextElementSibling.textContent;
-            u.textContent = ' (' + text + ')';
-        });
-    }
-    form.addEventListener('change', function () {
-        update();
-        // Converters update straight away, like the app.
-        if (form.hasAttribute('data-live')) form.submit();
-    });
-    update();
-    <?php if ($submitted): ?>if (window.matchMedia('(max-width: 900px)').matches) document.getElementById('results').scrollIntoView({ block: 'start' });<?php endif; ?>
-})();
-</script>
+<script src="<?= e(asset('/assets/app/calc.js')) ?>" defer></script>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 229.75 452.86">
+  <g id="Furniture">
+    <g>
+      <g>
+        <rect fill="#f5e6c5" x="65.63" y="4.98" width="159.14" height="219.79"/>
+        <rect fill="#f5e6c5" x="47.71" y="4.98" width="14.6" height="219.79"/>
+        <rect fill="#f5e6c5" x="65.63" y="228.09" width="159.14" height="219.8"/>
+        <rect fill="#f5e6c5" x="47.71" y="228.09" width="14.6" height="219.8"/>
+        <rect fill="#f5e6c5" x="4.98" y="4.98" width="39.42" height="219.79"/>
+        <rect fill="#f5e6c5" x="4.98" y="228.09" width="39.42" height="219.8"/>
+      </g>
+      <path d="m0,223.11v229.75h229.75V0H0v223.11Zm49.37,223.11v-216.47h11.28v216.47h-11.28Zm0-223.11V6.64h11.28v216.48h-11.28ZM6.64,6.64h36.1v216.48H6.64V6.64Zm0,223.11h36.1v216.47H6.64v-216.47Zm216.47,0v216.47H67.29v-216.47h155.82Zm0-223.11v216.48H67.29V6.64h155.82Z"/>
+    </g>
+  </g>
+</svg>

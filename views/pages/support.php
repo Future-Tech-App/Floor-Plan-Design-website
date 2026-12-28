@@ -2,9 +2,9 @@
 $faqs = [
     'Getting started' => [
         ['Is Floor Plan Designer free?', 'Yes. All design tools are free to use. Non-Pro users see ads; buying Pro inside the app removes them.'],
-        ['Do I need an account?', 'In the web app, you can draw and use every calculator without one. To save plans and notes, sign in with your Google account — it is free and takes one click. In the Android and iOS apps an account is optional: continue as a guest or sign in. Either way your plans are saved on your device, with a backup copy on our server.'],
+        ['Do I need an account?', 'In the web app, you can draw and use every calculator without one. To save plans and notes, create a free account or sign in with Apple, Google or your email. In the Android and iOS apps an account is optional: continue as a guest or sign in. Either way your plans are saved on your device. Sign in to keep a backup in your account and open them on your other devices. Some app versions also send a backup copy of guests\' plans to our server; see our privacy policy.'],
         ['Does it work offline?', 'Yes. The editor, 3D preview, calculators and export all work without internet. Only the optional AI features and ads need a connection.'],
-        ['Can I use it on a computer?', 'Yes. Open floorplandesigner.app/app in any modern browser for the same tools — free and without ads. Sign in with Google to save your plans to your account, so they open in any browser you sign in to. Exports are downloaded to your Downloads folder.'],
+        ['Can I use it on a computer?', 'Yes. Open floorplandesigner.app/app in any modern browser for the same tools — free and without ads. Sign in to save your plans to your account, so they open in any browser you sign in to. Exports are downloaded to your Downloads folder.'],
         ['Will my web plans appear on my phone?', 'Not automatically: web plans are saved to your account and appear in any browser you sign in to, while mobile app plans stay on your device. Use Share on a saved plan to download its file.'],
         ['Can I start from a template?', 'Yes. Pick a one, two or three bedroom apartment template from the home screen and edit it like any other plan.'],
     ],

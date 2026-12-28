@@ -7,7 +7,8 @@ declare(strict_types=1);
  * Guests keep plans under their phone's key (PlanStore::ownerHash of its private id). Once a phone is
  * signed in (AppAccounts, `app_devices`), its plans are stored under a key of the account and the app
  * instead, one row per plan, so every phone of that account works on the same row. Android and iOS
- * plans stay apart, and web app plans are never included.
+ * plans stay apart, and web app plans are never included. The web app shows its signed-in user these
+ * plans (webList, get) but never changes them: the website keeps a copy of its own.
  *
  * Phone clocks decide nothing. Every row has a `version` set here; a phone says which version its
  * change is based on, and a change based on another one is refused (412) instead of overwriting it.
@@ -56,6 +57,17 @@ final class PlanSync
             'plans'   => array_map(static fn (array $p): array => ['version' => (int) $p['version'], 'updatedAt' => (int) $p['updatedAt']] + $p, $plans),
             'deleted' => $deleted,
         ];
+    }
+
+    /** The account's plans from both apps, for the web app's Saved Plans. */
+    public static function webList(int $userId): array
+    {
+        $plans = self::q(
+            "SELECT plan_id id, name, source, version, floors, rooms, strftime('%Y-%m-%dT%H:%M:%SZ', updated_at) modifiedAt FROM plans
+             WHERE owner IN (:a, :i) ORDER BY updated_at DESC, id DESC",
+            ['a' => self::accountKey($userId, 'android'), 'i' => self::accountKey($userId, 'ios')]
+        )->fetchAll();
+        return array_map(static fn (array $p): array => ['version' => (int) $p['version'], 'floors' => (int) $p['floors'], 'rooms' => (int) $p['rooms']] + $p, $plans);
     }
 
     /** One plan as [version, JSON text], or null. */

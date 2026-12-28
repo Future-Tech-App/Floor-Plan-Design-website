@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 75 42">
+  <defs><style>.d1{fill:#000000}.d2{fill:#fff}</style></defs>
+  <g id="Double_Door">
+    <rect class="d2" y="36" width="75" height="4"/>
+    <path class="d1" d="M5.5,37h-.2c.4-9,4-17.2,10.3-23.7C21.3,7.3,28.9,3.3,37,2.1l.03.2C22,4.6,6.2,17.3,5.5,37Z"/>
+    <polygon class="d1" points="39.5 1.8 35.8.8 36.8 2.1 36.1 3.7 39.5 1.8"/>
+    <path class="d1" d="M69.5,37h.2C69.3,28,65.7,19.8,59.5,13.3,53.7,7.3,46.1,3.3,38,2.1l-.03.2C53,4.6,68.8,17.3,69.5,37Z"/>
+    <polygon class="d1" points="35.5 1.8 39.2.8 38.2 2.1 38.9 3.7 35.5 1.8"/>
+    <rect class="d1" x="36" y="0" width="3" height="38"/>
+    <rect class="d2" x="36.5" y=".5" width="2" height="37"/>
+    <g>
+      <rect class="d2" x=".5" y="36" width="3.5" height="3.5"/>
+      <path class="d1" d="M4.2,39.7H.3V35.8h3.9v3.9ZM.8,39.2h2.9V36.3H.8v2.9Z"/>
+    </g>
+    <g>
+      <rect class="d2" x="71" y="36" width="3.5" height="3.5"/>
+      <path class="d1" d="M74.7,39.7h-3.9V35.8h3.9v3.9Zm-3.4-.5h2.9V36.3h-2.9v2.9Z"/>
+    </g>
+  </g>
+</svg>

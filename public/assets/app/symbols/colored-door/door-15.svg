@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 55">
+  <defs><style>.gd1{fill:#d15400}.gd2{fill:#fff}.gd3{fill:#a8a8a8}</style></defs>
+  <g id="Garage_Door">
+    <rect class="gd1" x="2" y="2" width="36" height="51" rx="3"/>
+    <rect class="gd2" x="4" y="4" width="32" height="47" rx="2"/>
+    <rect class="gd3" x="6" y="6" width="28" height="8" rx="1"/>
+    <rect class="gd3" x="6" y="16" width="28" height="8" rx="1"/>
+    <rect class="gd3" x="6" y="26" width="28" height="8" rx="1"/>
+    <rect class="gd3" x="6" y="36" width="28" height="13" rx="1"/>
+    <line x1="6" y1="14" x2="34" y2="14" stroke="#d15400" stroke-width="1"/>
+    <line x1="6" y1="24" x2="34" y2="24" stroke="#d15400" stroke-width="1"/>
+    <line x1="6" y1="34" x2="34" y2="34" stroke="#d15400" stroke-width="1"/>
+    <rect class="gd1" x="16" y="40" width="8" height="3" rx="1"/>
+  </g>
+</svg>

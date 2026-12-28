@@ -360,8 +360,73 @@ function classify(cat, label, file) {
     return null;
 }
 
+/** Items of the ready-made templates. Their symbols are top views with the back at the top, so nothing needs turning. */
+function templateItem(it) {
+    const W = Math.max(0.05, it.w * M), D = Math.max(0.05, it.h * M), g = new THREE.Group(), seed = String(it.id || it.file);
+    const kind = String(it.file).replace(/\.svg$/, ''), seat = mat('seatFab', () => std('#c8b79e', 0.95));
+    const part = (x, z, turn = 0) => { const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = turn; g.add(p); return p; };
+    const shelf = () => {
+        rbox(g, W, 2, D, 0.01, M_.wood(), 0, 0, 0);
+        const n = Math.max(1, Math.round(W / 0.55));
+        for (let i = 0; i < n; i++) rbox(g, W / n - 0.03, 1.9, 0.02, 0.005, M_.woodLight(), -W / 2 + W * (i + 0.5) / n, 0.05, D / 2 + 0.005);
+        for (let i = 0; i < n; i++) rbox(g, 0.02, 0.3, 0.03, 0, M_.chrome(), -W / 2 + W * (i + 0.5) / n + (i % 2 ? -1 : 1) * (W / n / 2 - 0.08), 0.9, D / 2 + 0.02);
+    };
+    switch (kind) {
+        case 'bed-single': case 'bed-queen': bed(g, W, D, seed); break;
+        case 'bed-double': case 'bed-double-dark': {     // the symbol includes both bedside tables
+            const side = W * 0.18; bed(g, W - side * 2 - 0.06, D, seed);
+            [-1, 1].forEach(s => table(part(s * (W / 2 - side / 2), -D / 2 + side / 2), side, side, 0.5, 'rect', M_.wood()));
+            break;
+        }
+        case 'sofa': case 'sofa-red': sofa(g, W, D, seed); break;
+        case 'armchair': sofa(g, W, D, seed); break;
+        case 'chairs-pair':
+            sofa(part(0, -D / 2 + W / 2), W, W, seed); sofa(part(0, D / 2 - W / 2, Math.PI), W, W, seed);
+            table(g, 0.45, 0.45, 0.5, 'round', M_.wood()); break;
+        case 'coffee-table': table(g, W, D, 0.42, 'rect', M_.woodLight()); break;
+        case 'table-square-4': case 'table-round-2': case 'table-bar-3': case 'table-6': {
+            const top = { 'table-square-4': [W * 0.44, D * 0.44], 'table-round-2': [W, W], 'table-bar-3': [W, D * 0.6], 'table-6': [W * 0.55, D * 0.44] }[kind];
+            const z0 = kind === 'table-bar-3' ? D * 0.2 : 0;
+            table(part(0, z0), top[0], top[1], 0.75, kind === 'table-round-2' ? 'round' : 'rect');
+            const back = -D / 2 + 0.22, front = D / 2 - 0.22, left = -W / 2 + 0.22;
+            const row = (xs, z, a) => xs.forEach(x => chair(g, x, z, a, M_.wood(), seat));
+            if (kind === 'table-bar-3') row([-W / 3, 0, W / 3], back, 0);
+            else { const xs = kind === 'table-6' ? [-W * 0.13, W * 0.13] : [0]; row(xs, back, 0); row(xs, front, Math.PI); }
+            if (kind === 'table-square-4' || kind === 'table-6') { row([left], 0, Math.PI / 2); row([-left], 0, -Math.PI / 2); }
+            break;
+        }
+        case 'desk': case 'desk-corner': desk(part(0, -D * 0.17), W, D * 0.6, 'computer'); break;
+        case 'tv':
+            rbox(g, W * 0.9, 0.45, D, 0.02, M_.wood(), 0, 0, 0); rbox(g, 0.05, 0.62, D * 0.68, 0.01, M_.black(), 0, 0.5, 0); break;
+        case 'wardrobe': case 'wardrobe-dark': shelf(); break;
+        case 'toilet': toilet(g, W, D); break;
+        case 'washbasin': vanity(g, W, D, 1); break;
+        case 'bathtub': tub(g, W, D); break;
+        case 'shower':
+            rbox(g, W, 0.08, D, 0.02, M_.ceramic(), 0, 0, 0); disc(g, 0.05, 0.05, M_.steelDark(), 0, 0.085, 0);
+            cyl(g, 0.012, 0.012, 2, M_.chrome(), -W / 2 + 0.06, 0.08, -D / 2 + 0.06, 8);
+            rbox(g, 0.2, 0.02, 0.2, 0.005, M_.chrome(), -W / 2 + 0.14, 2.06, -D / 2 + 0.14); break;
+        case 'refrigerator': fridge(g, W, D); break;
+        case 'stove': stove(g, W, D, '4 burner'); break;
+        case 'kitchen-sink': kitchenSink(g, W, D, 1); break;
+        case 'kitchen-line': baseCabinet(g, W, D, ''); disc(g, 0.2, 0.17, M_.black(), 0.06 * W, 0.905, 0); disc(g, 0.22, 0.17, M_.steel(), W * 0.38, 0.905, 0); break;
+        case 'kitchen-corner': {                         // an L: along the back and down the right side
+            const deep = Math.min(0.64, D * 0.3);
+            baseCabinet(part(0, -D / 2 + deep / 2), W, deep, '');
+            baseCabinet(part(W / 2 - deep / 2, deep / 2, -Math.PI / 2), D - deep, deep, '');
+            disc(g, 0.22, 0.2, M_.black(), 0.12 * W, 0.905, -D / 2 + deep / 2); disc(g, 0.17, 0.22, M_.steel(), W / 2 - deep / 2, 0.905, D * 0.05);
+            break;
+        }
+        case 'plant': case 'palm': pottedPlant(g, W, D); break;
+        default: return null;
+    }
+    g.userData.type = kind;
+    return g;
+}
+
 /** Build a model for a plan item ({cat, file, label, w, h, rot, id} in cm). */
 export function createFurniture(it) {
+    if (it.cat === 'template') return templateItem(it);
     const type = classify(it.cat || '', it.label || '', it.file || '');
     if (!type) return null;
     let W = Math.max(0.05, it.w * M), D = Math.max(0.05, it.h * M);

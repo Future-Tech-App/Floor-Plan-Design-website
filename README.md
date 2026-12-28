@@ -21,21 +21,29 @@ The web app is plain PHP plus vanilla JavaScript; nothing to build.
 | URL | What it is | Where the code is |
 |---|---|---|
 | `/app` | Dashboard: recent plans, tools, templates | `views/app/dashboard.php` |
-| `/app/editor` | 2D editor: walls, rooms, doors, windows, 418 library symbols, labels, measurements, undo/redo, PNG/PDF/JSON export | `views/app/editor.php`, `public/assets/app/editor.js` |
+| `/app/editor` | 2D editor: walls, rooms, doors, windows, 418 library symbols, labels, measurements, undo/redo, export (PDF, PNG, JPEG, SVG, 2D and 3D DXF, 3D picture, plan file) | `views/app/editor.php`, `public/assets/app/editor.js`, `export.js` |
 | `/app/plans` | Saved plans: open, rename, duplicate, download, import, delete | `views/app/plans.php`, `public/assets/app/app.js` |
-| `/app/templates` | Plan templates with a lightbox viewer | `views/app/templates.php` |
+| `/app/plans` → From your phone | The signed-in user's plans from the Android/iOS apps (`?phone=1` in `api/v1/plans.php`, read only). `phone-plans.js` converts them; changes are saved as a website copy. Needs the same Google account in the app. Coloured symbols: `symbols/colored-*`, copied from Android's `colored assets` | `views/app/plans.php`, `public/assets/app/phone-plans.js` |
+| `/app/templates` | Plan templates; **Use this template** opens the plan in the editor (`templates.js`). `templates/plans.json` is a copy of Android's file: replace it, don't edit it | `views/app/templates.php` |
 | `/app/3d?plan=<id>` | 3D view (three.js, self-hosted in `public/assets/app/vendor/three/`): orbit and walk modes, low/cut-away/full walls, wall height and colour, floor finishes, doors open/closed, realistic 3D furniture, PNG snapshot | `views/app/viewer3d.php`, `public/assets/app/viewer3d.js`, `public/assets/app/furniture3d.js` |
 | `/app/ai` | AI floor plan generator: description → one plan per floor | `src/AiPlanGenerator.php`, `views/app/ai_generator.php`, `public/assets/app/ai.js` |
 | `/app/ai/analyzer` | AI analyzer: photo of a plan → rooms, sizes and an editable plan | `src/PlanAnalyzer.php`, `views/app/ai_analyzer.php`, `public/assets/app/ai.js` |
 | `/app/calculators` | Construction, metal, area and unit calculators, computed by PHP | `src/Calculators.php`, `views/app/calculators/` |
 | `/app/notes` | Notes | `views/app/notes.php` |
+| `/app/account` | Who is signed in, plan and note counts, cloud backup, log out and delete account (noindex) | `views/app/account.php` |
 | `/app/about` | About, privacy and photo credits (units, grid, snapping and wall thickness are set in the editor's Display panel) | `views/app/about.php` |
 
 Routing: `public/index.php` sends every `/app…` URL to `WebApp::dispatch()` (`src/WebApp.php`).
 
 **Saving needs an account.** Anyone can draw and use the calculators, but saving a plan or note opens a "Sign in to save" box with **Sign in with Google** (see [Web app sign-in](#web-app-sign-in-google)). Saved plans and notes go to the user's account on the server and are cached in the browser's local storage (`fpd_plans`, `fpd_plan_<id>`, `floor_plan_notes`), so they appear in every browser the user signs in to. While signed out, the editor keeps the drawing as a draft in the tab and saves it as soon as the user signs in. Signing out removes the plans and notes from that browser; they stay in the account. Users can also download a plan as `.json` and import it again.
 
-Editor shortcuts: V select, W wall, R room, D door, N window, F library, T label, M measure, H pan, Shift for straight lines, Del delete, Ctrl+Z / Ctrl+Y undo/redo, Ctrl+S save, `[` `]` rotate an item, Space-drag or right-drag to pan, scroll or pinch to zoom.
+**Look:** the web app follows the Android app's blueprint design. `public/assets/app/blueprint.css` holds the colours, headers, tabs, cards and dialogs and is loaded last; `blueprint.js` (`FPUI`) draws the plan pictures and opens the dialogs. Moving decorations rest while the visitor scrolls or touches and are off with `prefers-reduced-motion`.
+
+**Calculator history** (`public/assets/app/calc.js`) stays in the browser (`fpd_calc_history`): only the inputs are stored, 30 per calculator. `POST /api/v1/calc.php` works out the results while typing and for the history list; it stores nothing.
+
+**Help** (`public/assets/app/help.js`, `FPHelp`): ten short lessons drawn on a canvas, plus tips. Update a lesson when the tool it shows changes.
+
+Editor shortcuts: ? help, V select, W wall, R room, D door, N window, F library, T label, M measure, H pan, Shift for straight lines, Del delete, Ctrl+Z / Ctrl+Y undo/redo, Ctrl+S save, `[` `]` rotate an item, Space-drag or right-drag to pan, scroll or pinch to zoom.
 
 ## Classic web app (`/classic/`)
 
@@ -132,6 +140,12 @@ Set it up once:
 3. Paste the client ID (`…apps.googleusercontent.com`) into **Admin → Site Settings → Web app sign-in**, or set `google_client_id` in `config/local.php`.
 
 Until this is done, the web app shows "Google sign-in isn't set up" and nobody can save. Accounts are stored in `users`; "keep me signed in" uses an `fpd_user` cookie (60 days) whose token is stored only as a SHA-256 hash in `user_sessions`. Admins see users in **Admin → Users**.
+
+### Email accounts and Apple
+
+"Create account", email login and "Sign in with Apple" use the apps' Firebase project (`firebase_web_key` and `firebase_project_id` in `config/app.php`), so a person has one account in the apps and on the web. The browser talks to Firebase itself (passwords never reach this server) and sends the signed ID token to `POST /api/v1/auth.php` (`{"action": "firebase", "token"}`), which `AppAccounts::webSignIn` checks. An empty `firebase_web_key` leaves only Google.
+
+For Apple, add `floorplandesigner.app` in Firebase console → Authentication → Settings → **Authorized domains**. Tests: `php tests/web-sign-in.php`.
 
 ## Mobile app sign-in (Firebase)
 

@@ -3,7 +3,7 @@ $swatches = ['#ede8e0', '#d6c39a', '#b8ad9c', '#a4a7aa', '#d2b36a', '#b57455', '
 $floors = ['room' => 'Room colours', 'wood' => 'Wood', 'tiles' => 'Tiles', 'marble' => 'Marble', 'concrete' => 'Concrete'];
 ?>
 <div class="ed v3d" id="viewer" data-symbols-base="<?= e(url('/assets/app/symbols/')) ?>">
-    <header class="ed-top">
+    <header class="ed-top bp">
         <a class="ed-back" id="back-link" href="<?= e(url('/app/plans')) ?>" title="Back to the editor" aria-label="Back to the editor"><?= icon('chevron-left') ?></a>
         <div class="ed-title">
             <strong id="plan-title">3D View</strong>

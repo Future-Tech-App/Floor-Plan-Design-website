@@ -17,6 +17,8 @@ final class AiPlanRequest
     public readonly int $floors;
     public readonly int $bedrooms;
     public readonly int $kitchens;
+    /** Bathrooms asked for ("2 bathrooms"); null = one per bedroom (one for a studio). */
+    public readonly ?int $bathrooms;
     public readonly bool $hasMaster;
     public readonly bool $attachedBaths;
     public readonly bool $drawing;
@@ -36,6 +38,8 @@ final class AiPlanRequest
         $this->floors        = AiPlanText::detectFloorCount($description);
         $this->bedrooms      = self::extractBedCount($d);
         $this->kitchens      = self::extractKitchenCount($d);
+        $this->bathrooms     = preg_match('/(\d+)\s*(?:bath|washroom|toilet|wc\b)/', $d, $m)
+            ? AiPlanText::clampInt(AiPlanText::tryParseInt($m[1]) ?? 1, 1, 8) : null;
         $this->hasMaster     = str_contains($d, 'master');
         $this->attachedBaths = str_contains($d, 'attached');
         $this->drawing       = str_contains($d, 'drawing');
@@ -107,16 +111,7 @@ final class AiPlanRequest
         }
 
         if ($this->floors === 1) {
-            for ($b = 1; $b <= $this->bedrooms; $b++) {
-                $isMaster = $b === 1 && ($this->hasMaster || $this->bedrooms >= 3);
-                $list[] = ['id' => $id(),
-                    'name' => $isMaster ? 'Master Bedroom' : 'Bedroom ' . $b,
-                    'type' => $isMaster ? 'master_bedroom' : 'bedroom',
-                    'w' => $isMaster ? 260 : 230, 'h' => $isMaster ? 240 : 220];
-                $list[] = ['id' => $id(),
-                    'name' => $isMaster ? 'Master Bath' : 'Bathroom ' . $b,
-                    'type' => 'bathroom', 'w' => 130, 'h' => 130];
-            }
+            array_push($list, ...$this->bedroomSuites($id, true));
         } else {
             // Stairs for multi-floor: wide enough for a proper staircase
             $list[] = ['id' => $id(), 'name' => 'Stairs', 'type' => 'stairs', 'w' => 140, 'h' => 240];
@@ -138,21 +133,51 @@ final class AiPlanRequest
         };
 
         $list[] = ['id' => $id(), 'name' => 'Corridor', 'type' => 'corridor', 'w' => 140, 'h' => 100];
+        array_push($list, ...$this->bedroomSuites($id, false));
+        if ($this->balcony) {
+            // 0 = full width via the layout rule
+            $list[] = ['id' => $id(), 'name' => 'Balcony', 'type' => 'balcony', 'w' => 0, 'h' => 120];
+        }
+        $list[] = ['id' => $id(), 'name' => 'Stairs', 'type' => 'stairs', 'w' => 140, 'h' => 240];
+        return $list;
+    }
+
+    /**
+     * Bedrooms, each followed by its bathroom, honouring the bathroom count asked for:
+     * fewer baths than bedrooms → the first bedrooms get one; more → the extras follow.
+     * A studio (0 bedrooms) still gets one bathroom.
+     *
+     * @return list<array{id:string,name:string,type:string,w:int,h:int}>
+     */
+    private function bedroomSuites(callable $id, bool $masterBathName): array
+    {
+        $list = [];
+        $baths = $this->bathrooms ?? max(1, $this->bedrooms);
+        $bathNo = 0;
+        $addBath = function (bool $forMaster) use (&$list, &$bathNo, $id, $masterBathName): void {
+            if ($forMaster && $masterBathName) {
+                $name = 'Master Bath';
+            } else {
+                $bathNo++;
+                $name = ($this->attachedBaths ? 'Attached Bath ' : 'Bathroom ') . $bathNo;
+            }
+            $list[] = ['id' => $id(), 'name' => $name, 'type' => 'bathroom', 'w' => 130, 'h' => 130];
+        };
+        $made = 0;
         for ($b = 1; $b <= $this->bedrooms; $b++) {
             $isMaster = $b === 1 && ($this->hasMaster || $this->bedrooms >= 3);
             $list[] = ['id' => $id(),
                 'name' => $isMaster ? 'Master Bedroom' : 'Bedroom ' . $b,
                 'type' => $isMaster ? 'master_bedroom' : 'bedroom',
                 'w' => $isMaster ? 260 : 230, 'h' => $isMaster ? 240 : 220];
-            $list[] = ['id' => $id(),
-                'name' => $this->attachedBaths ? 'Attached Bath ' . $b : 'Bathroom ' . $b,
-                'type' => 'bathroom', 'w' => 130, 'h' => 130];
+            if ($made < $baths) {
+                $addBath($isMaster);
+                $made++;
+            }
         }
-        if ($this->balcony) {
-            // 0 = full width via the layout rule
-            $list[] = ['id' => $id(), 'name' => 'Balcony', 'type' => 'balcony', 'w' => 0, 'h' => 120];
+        for (; $made < $baths; $made++) {
+            $addBath(false);
         }
-        $list[] = ['id' => $id(), 'name' => 'Stairs', 'type' => 'stairs', 'w' => 140, 'h' => 240];
         return $list;
     }
 }

@@ -11,7 +11,7 @@ if (PHP_SAPI === 'cli-server') {
     // "onBoarding%20screen" and the browser requests them as "onBoarding%2520screen".
     $file = realpath(__DIR__ . rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH)));
     $inside = $file !== false && str_starts_with($file, __DIR__ . DIRECTORY_SEPARATOR);
-    if ($inside && (is_file($file) || is_file($file . '/index.html'))) {
+    if ($inside && $file !== __FILE__ && (is_file($file) || is_file($file . '/index.html'))) {
         return false;
     }
 }
@@ -23,9 +23,15 @@ $base = rtrim((string) config('base_path', ''), '/');
 if ($base !== '' && str_starts_with($path, $base)) {
     $path = substr($path, strlen($base)) ?: '/';
 }
+$asked = $path;
 $path = '/' . trim($path, '/');
-if ($path !== '/') {
-    $path = rtrim($path, '/');
+
+// One address per page, so search engines don't see duplicates: /app/ -> /app, /index.php -> /.
+$moved = ['/index.php' => '/', '/index.html' => '/', '/home' => '/', '/privacy' => '/privacy-policy', '/terms' => '/terms-of-use', '/pricing' => '/premium'];
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && ($asked !== $path || isset($moved[$path]))) {
+    $query = (string) ($_SERVER['QUERY_STRING'] ?? '');
+    header('Location: ' . url($moved[$path] ?? $path) . ($query !== '' ? '?' . $query : ''), true, 301);
+    exit;
 }
 
 // Admin panel.
@@ -115,10 +121,6 @@ switch ($path) {
         ]);
         break;
 
-    case '/pricing':
-        header('Location: ' . url('/premium'), true, 301);
-        exit;
-
     case '/sitemap.xml':
         output_sitemap();
         break;
@@ -134,7 +136,9 @@ function output_sitemap(): void
     $pages = [
         '/'               => ['weekly', '1.0'],
         '/app'            => ['weekly', '0.9'],
-        '/app/editor'     => ['monthly', '0.8'],
+        // Not /app/editor or /app/3d: they are tools without text and are marked noindex.
+        '/app/ai'         => ['monthly', '0.7'],
+        '/app/ai/analyzer' => ['monthly', '0.6'],
         '/app/templates'  => ['monthly', '0.7'],
         '/app/calculators' => ['monthly', '0.7'],
         '/features'       => ['monthly', '0.8'],
@@ -145,6 +149,14 @@ function output_sitemap(): void
         '/privacy-policy' => ['yearly', '0.3'],
         '/terms-of-use'   => ['yearly', '0.3'],
     ];
+    foreach (Calculators::hub()['tabs'] as $tab) {
+        foreach ($tab['tiles'] as $tile) {
+            $calc = Calculators::find($tile['id']);
+            if ($calc !== null) {
+                $pages['/app/calculators/' . $calc['id']] = ['monthly', '0.6'];
+            }
+        }
+    }
 
     header('Content-Type: application/xml; charset=utf-8');
     echo '<?xml version="1.0" encoding="UTF-8"?>', "\n";

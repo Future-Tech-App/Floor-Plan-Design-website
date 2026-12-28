@@ -1,0 +1,198 @@
+[
+ {
+  "id": "default",
+  "region": "Default",
+  "currency": "USD",
+  "updated": "2026-02-06",
+  "prices": {
+   "tile": [
+    15.0,
+    "sqm"
+   ],
+   "paint": [
+    25.0,
+    "liter"
+   ],
+   "brick": [
+    0.5,
+    "piece"
+   ],
+   "cement": [
+    8.0,
+    "bag"
+   ],
+   "sand": [
+    30.0,
+    "ton"
+   ]
+  }
+ },
+ {
+  "id": "pakistan_karachi",
+  "region": "Karachi, Pakistan",
+  "currency": "PKR",
+  "updated": "2026-02-06",
+  "prices": {
+   "tile": [
+    180.0,
+    "sqft"
+   ],
+   "paint": [
+    1800.0,
+    "liter"
+   ],
+   "brick": [
+    15.0,
+    "piece"
+   ],
+   "cement": [
+    1400.0,
+    "bag"
+   ],
+   "sand": [
+    20000.0,
+    "ton"
+   ]
+  }
+ },
+ {
+  "id": "india_mumbai",
+  "region": "Mumbai, India",
+  "currency": "INR",
+  "updated": "2026-02-06",
+  "prices": {
+   "tile": [
+    450.0,
+    "sqft"
+   ],
+   "paint": [
+    350.0,
+    "liter"
+   ],
+   "brick": [
+    8.0,
+    "piece"
+   ],
+   "cement": [
+    420.0,
+    "bag"
+   ],
+   "sand": [
+    3500.0,
+    "ton"
+   ]
+  }
+ },
+ {
+  "id": "india_delhi",
+  "region": "Delhi, India",
+  "currency": "INR",
+  "updated": "2026-02-06",
+  "prices": {
+   "tile": [
+    400.0,
+    "sqft"
+   ],
+   "paint": [
+    320.0,
+    "liter"
+   ],
+   "brick": [
+    7.0,
+    "piece"
+   ],
+   "cement": [
+    380.0,
+    "bag"
+   ],
+   "sand": [
+    3000.0,
+    "ton"
+   ]
+  }
+ },
+ {
+  "id": "uk_london",
+  "region": "London, UK",
+  "currency": "GBP",
+  "updated": "2026-02-06",
+  "prices": {
+   "tile": [
+    28.0,
+    "sqm"
+   ],
+   "paint": [
+    22.0,
+    "liter"
+   ],
+   "brick": [
+    0.75,
+    "piece"
+   ],
+   "cement": [
+    6.5,
+    "bag"
+   ],
+   "sand": [
+    35.0,
+    "ton"
+   ]
+  }
+ },
+ {
+  "id": "us_california",
+  "region": "California, USA",
+  "currency": "USD",
+  "updated": "2026-02-06",
+  "prices": {
+   "tile": [
+    25.0,
+    "sqft"
+   ],
+   "paint": [
+    35.0,
+    "gallon"
+   ],
+   "brick": [
+    0.85,
+    "piece"
+   ],
+   "cement": [
+    12.5,
+    "bag"
+   ],
+   "sand": [
+    45.0,
+    "ton"
+   ]
+  }
+ },
+ {
+  "id": "us_texas",
+  "region": "Texas, USA",
+  "currency": "USD",
+  "updated": "2026-02-06",
+  "prices": {
+   "tile": [
+    18.0,
+    "sqft"
+   ],
+   "paint": [
+    28.0,
+    "gallon"
+   ],
+   "brick": [
+    0.65,
+    "piece"
+   ],
+   "cement": [
+    10.0,
+    "bag"
+   ],
+   "sand": [
+    35.0,
+    "ton"
+   ]
+  }
+ }
+]

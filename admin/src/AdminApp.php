@@ -624,6 +624,12 @@ final class AdminApp
                 $next = max($next, $t['num'] + 1);
             }
         }
+        // Never reuse the number of a built-in plan: "Use this template" would open that plan, not this picture.
+        foreach (array_keys(WebApp::templatePlans()) as $key) {
+            if (preg_match('/^(\d) bed FloorPlan (\d+)$/', (string) $key, $m) && $m[1] === $cat[0]) {
+                $next = max($next, (int) $m[2] + 1);
+            }
+        }
         $name = $cat . '-' . $next . '.' . $ext;
         if (!move_uploaded_file((string) $f['tmp_name'], $dir . '/' . $name)) {
             flash('error', 'The image could not be saved.');

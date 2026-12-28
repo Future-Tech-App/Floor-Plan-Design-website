@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82.11 56.71">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        fill: #d15400;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <g>
+      <rect class="cls-1" y="50.59" width="82" height="6"/>
+      <g>
+        <g>
+          <rect class="cls-1" x="75.63" y="51.54" width="5.96" height="4.75"/>
+          <path class="cls-2" d="m75.1,51.13h7.01v5.58h-7.01v-5.58Zm5.97.83h-4.92v3.92h4.92v-3.92Z"/>
+        </g>
+        <g>
+          <rect class="cls-1" x=".89" y="51.54" width="5.97" height="4.75"/>
+          <path class="cls-2" d="m.38,51.13h7.01v5.58s-7.01,0-7.01,0v-5.58Zm5.96.83H1.42v3.92h4.92v-3.92Z"/>
+        </g>
+        <g>
+          <path class="cls-2" d="m18.21,1.94c14.53,1.89,28.17,7.62,38.42,16.16,11.15,9.29,17.35,21.01,17.93,33.91h-.34C72.95,23.93,45.06,5.71,18.15,2.21l.06-.27Z"/>
+          <polygon class="cls-2" points="13.15 1.59 19.87 4.62 18.56 2.13 20.62 0 13.15 1.59"/>
+        </g>
+        <g>
+          <path class="cls-1" d="m9.11,1.04v52.63h2.85V1.04h-2.85Z"/>
+          <path class="cls-2" d="m8.24.35h4.58v54.02h-4.58V.35Zm2.85,1.38h-1.11v51.25h1.11V1.73Z"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

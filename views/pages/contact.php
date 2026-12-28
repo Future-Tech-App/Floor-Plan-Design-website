@@ -77,7 +77,7 @@ require ROOT_DIR . '/views/partials/page_banner.php';
                 <span class="card-icon"><?= icon('monitor') ?></span>
                 <div>
                     <h3>Try it now</h3>
-                    <p>The <a href="<?= e(url('/app/')) ?>">web app</a> is free — sign in with Google to save your plans.</p>
+                    <p>The <a href="<?= e(url('/app')) ?>">web app</a> is free — sign in to save your plans.</p>
                 </div>
             </div>
         </aside>

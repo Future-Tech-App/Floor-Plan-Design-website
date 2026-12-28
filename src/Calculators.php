@@ -232,8 +232,8 @@ final class Calculators
             'Revolution/Second' => 1.0,
         ]],
         'angle' => ['Angle Converter', 'angle', 'Degree', 'Radian', [
-            'Degree' => 1.0, 'Radian' => 57.29577951308232, 'Gradian' => 0.9, 'Arcminute' => 0.016666667,
-            'Arcsecond' => 0.000277778, 'Turn' => 360.0, 'Milliradian' => 0.057295779513082,
+            'Degree' => 1.0, 'Radian' => 57.29577951308232, 'Gradian' => 0.9, 'Arcminute' => 1 / 60,
+            'Arcsecond' => 1 / 3600, 'Turn' => 360.0, 'Milliradian' => 0.057295779513082,
         ]],
     ];
 

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84.9 48.74">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        fill: #d1d1d1;
+      }
+
+      .cls-3 {
+        fill: #5a3b37;
+      }
+
+      .cls-4 {
+        fill: #c7c7c7;
+      }
+
+      .cls-5 {
+        fill: #bf5f3d;
+      }
+
+      .cls-6 {
+        fill: #ffc2ad;
+      }
+
+      .cls-7 {
+        fill: #984626;
+      }
+    </style>
+  </defs>
+  <g id="_">
+    <g id="tABLE">
+      <g>
+        <rect class="cls-7" width="84.9" height="48.74" rx="5.97" ry="5.97" transform="translate(84.9 48.74) rotate(180)"/>
+        <rect class="cls-5" x="1.66" y="1.79" width="81.58" height="45.16" rx="4.66" ry="4.66" transform="translate(84.9 48.74) rotate(180)"/>
+        <path class="cls-6" d="m3.46,7.26v34.51c0,2.5,2.05,4.53,4.58,4.53h-.98c-2.53,0-4.58-2.03-4.58-4.53V7.26c0-2.5,2.05-4.53,4.58-4.53h.98c-2.53,0-4.58,2.03-4.58,4.53Z"/>
+      </g>
+      <g>
+        <circle class="cls-1" cx="55.92" cy="24.52" r="10.66" transform="translate(.73 50.64) rotate(-49.01)"/>
+        <circle class="cls-4" cx="55.92" cy="24.52" r="7.27" transform="translate(-1.4 45.56) rotate(-43.84)"/>
+        <path class="cls-2" d="m61.33,24.52c0,2.99-2.42,5.41-5.41,5.41s-5.41-2.42-5.41-5.41,2.42-5.41,5.41-5.41,5.41,2.42,5.41,5.41Z"/>
+      </g>
+      <g>
+        <path class="cls-1" d="m36.81,17.48v-4.94c0-.83-.67-1.5-1.5-1.5h-.67c-.83,0-1.5.67-1.5,1.5v4.96c-3.11.82-5.41,3.65-5.41,7.03,0,4.02,3.26,7.27,7.27,7.27s7.27-3.26,7.27-7.27c0-3.39-2.33-6.23-5.47-7.04Z"/>
+        <path class="cls-4" d="m41.45,24.52c0,3.56-2.89,6.45-6.45,6.45s-6.45-2.89-6.45-6.45,2.89-6.45,6.45-6.45,6.45,2.89,6.45,6.45Z"/>
+        <circle class="cls-3" cx="35" cy="24.52" r="5.24"/>
+      </g>
+    </g>
+  </g>
+</svg>

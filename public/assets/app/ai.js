@@ -86,20 +86,25 @@
         const status = document.getElementById('ai-status'), results = document.getElementById('ai-results'), floorsEl = document.getElementById('ai-floors');
         const count = document.getElementById('ai-count');
         let last = null, savedIds = {};
-        const updateCount = () => { count.textContent = desc.value.length; };
+        const clear = document.getElementById('ai-clear'), presets = gen.querySelectorAll('[data-example]');
+        const updateCount = () => {
+            count.textContent = desc.value.length; clear.hidden = !desc.value;
+            presets.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.example === desc.value)));
+        };
+        clear.addEventListener('click', () => { desc.value = ''; updateCount(); desc.focus(); });
         desc.addEventListener('input', updateCount);
         try { desc.value = sessionStorage.getItem('fpd_ai_desc') || ''; } catch (e) { /* ignore */ }
         const pre = new URLSearchParams(location.search).get('d');
         if (pre) desc.value = pre.slice(0, 2000);
         updateCount();
-        gen.querySelectorAll('[data-example]').forEach(b => b.addEventListener('click', () => { desc.value = b.dataset.example; updateCount(); desc.focus(); }));
+        presets.forEach(b => b.addEventListener('click', () => { desc.value = b.dataset.example; updateCount(); }));
 
         const steps = ['Reading your description…', 'Designing the room layout…', 'Placing walls, doors and windows…', 'Almost done…'];
         async function run() {
             const text = desc.value.trim();
-            if (text.length < 3) { setStatus(status, 'Please describe the plan you want (at least a few words).', 'error'); desc.focus(); return; }
+            if (text.length < 3) { setStatus(status, 'Describe your building or pick a quick preset.', 'error'); desc.focus(); return; }
             try { sessionStorage.setItem('fpd_ai_desc', text); } catch (e) { /* ignore */ }
-            go.disabled = true; let i = 0;
+            go.disabled = true; go.classList.add('is-busy'); go.lastElementChild.textContent = 'Generating…'; let i = 0;
             setStatus(status, steps[0], 'busy');
             const timer = setInterval(() => { i = Math.min(i + 1, steps.length - 1); setStatus(status, steps[i], 'busy'); }, 3500);
             try {
@@ -110,7 +115,7 @@
                 results.scrollIntoView({ behavior: 'smooth', block: 'start' });
             } catch (e) {
                 setStatus(status, e.message, 'error');
-            } finally { clearInterval(timer); go.disabled = false; }
+            } finally { clearInterval(timer); go.disabled = false; go.classList.remove('is-busy'); go.lastElementChild.textContent = 'Generate Floor Plan'; }
         }
         form.addEventListener('submit', e => { e.preventDefault(); run(); });
         document.getElementById('ai-again').addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); run(); });
@@ -136,7 +141,7 @@
                     '<div class="ai-floor-actions"><button type="button" class="btn" data-open="' + i + '">Open in Editor</button>' +
                     '<button type="button" class="btn btn-outline" data-3d="' + i + '">3D View</button></div></div></article>';
             }).join('');
-            floorsEl.querySelectorAll('canvas[data-floor]').forEach(cv => drawPreview(cv, d.floors[+cv.dataset.floor].plan));
+            floorsEl.querySelectorAll('canvas[data-floor]').forEach(cv => FPUI.thumb(cv, d.floors[+cv.dataset.floor].plan));
         }
         // Saving needs an account: these buttons wait for sign-in, then carry on.
         floorsEl.addEventListener('click', e => {
@@ -157,7 +162,7 @@
                 setTimeout(() => { location.href = FP.url('/app/plans'); }, 700);
             }, 'Sign in to save these plans to your account.');
         });
-        window.addEventListener('resize', () => { if (last && !results.hidden) floorsEl.querySelectorAll('canvas[data-floor]').forEach(cv => drawPreview(cv, last.data.floors[+cv.dataset.floor].plan)); });
+        window.addEventListener('resize', () => { if (last && !results.hidden) floorsEl.querySelectorAll('canvas[data-floor]').forEach(cv => FPUI.thumb(cv, last.data.floors[+cv.dataset.floor].plan)); });
     }
 
     // ------------------------------------------------------------------ analyzer
@@ -166,12 +171,13 @@
         const file = document.getElementById('ai-file'), drop = document.getElementById('ai-drop'), preview = document.getElementById('ai-preview');
         const emptyEl = document.getElementById('ai-drop-empty'), go = document.getElementById('ai-analyze'), clear = document.getElementById('ai-clear');
         const status = document.getElementById('ai-status'), results = document.getElementById('ai-results');
+        const camera = document.getElementById('ai-camera'), photo = document.getElementById('ai-photo'), label = go.querySelector('span');
         let image = null, last = null, savedId = null;
 
         // Shrink to at most 1600 px on the long side and re-encode as JPEG (keeps uploads small).
         function loadImage(f) {
             if (!f) return;
-            if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { setStatus(status, 'Please choose a JPG, PNG or WebP image.', 'error'); return; }
+            if (!/^image\/(jpeg|png|webp)$/.test(f.type) && f !== camera.files[0]) { setStatus(status, 'Please choose a JPG, PNG or WebP image.', 'error'); return; }
             if (f.size > 25 * 1024 * 1024) { setStatus(status, 'That image is too large (over 25 MB).', 'error'); return; }
             const url = URL.createObjectURL(f), img = new Image();
             img.onload = () => {
@@ -180,22 +186,30 @@
                 const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
                 image = c.toDataURL('image/jpeg', 0.85);
                 URL.revokeObjectURL(url);
-                preview.src = image; preview.hidden = false; emptyEl.hidden = true;
-                go.disabled = false; clear.hidden = false; results.hidden = true; setStatus(status, '', null);
+                preview.src = image; preview.hidden = false; emptyEl.hidden = true; photo.classList.add('has-photo');
+                go.hidden = false; clear.hidden = false; results.hidden = true; setStatus(status, '', null);
             };
             img.onerror = () => { URL.revokeObjectURL(url); setStatus(status, 'That file could not be read as an image.', 'error'); };
             img.src = url;
         }
-        file.addEventListener('change', () => loadImage(file.files[0]));
+        [file, camera].forEach(f => f.addEventListener('change', () => { loadImage(f.files[0]); setTimeout(() => { f.value = ''; }, 0); }));
+        an.querySelector('[data-pick-file]').addEventListener('click', () => file.click());
+        an.querySelector('[data-pick-camera]').addEventListener('click', () => camera.click());
         ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('is-over'); }));
         ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('is-over'); }));
-        drop.addEventListener('drop', e => loadImage(e.dataTransfer.files[0]));
-        clear.addEventListener('click', () => { file.value = ''; image = null; preview.hidden = true; emptyEl.hidden = false; go.disabled = true; clear.hidden = true; results.hidden = true; file.click(); });
+        drop.addEventListener('drop', e => { if (!busy) loadImage(e.dataTransfer.files[0]); });
+        clear.addEventListener('click', () => { image = null; preview.hidden = true; emptyEl.hidden = false; go.hidden = true; clear.hidden = true; results.hidden = true; photo.classList.remove('has-photo'); setStatus(status, '', null); an.querySelector('[data-pick-file]').focus(); });
+        let busy = false;
+        function setBusy(on) {
+            busy = on; go.disabled = on; go.classList.toggle('is-busy', on); label.textContent = on ? 'Analyzing…' : 'Analyze Plan';
+            photo.classList.toggle('is-scanning', on); clear.hidden = on || !image; file.disabled = camera.disabled = on;
+            an.querySelectorAll('.ai-sources button').forEach(b => { b.disabled = on; });
+        }
 
         const steps = ['Uploading your image…', 'Reading the floor plan…', 'Finding rooms and measurements…', 'Checking for missed rooms…', 'Building your editable plan…'];
         go.addEventListener('click', async () => {
-            if (!image) return;
-            go.disabled = true; let i = 0;
+            if (!image || busy) return;
+            setBusy(true); let i = 0;
             setStatus(status, steps[0], 'busy');
             const timer = setInterval(() => { i = Math.min(i + 1, steps.length - 1); setStatus(status, steps[i], 'busy'); }, 4000);
             try {
@@ -203,9 +217,9 @@
                 last = data; savedId = null;
                 render(data);
                 setStatus(status, '', null);
-                results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                results.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('ai-found').focus({ preventScroll: true });
             } catch (e) { setStatus(status, e.message, 'error'); }
-            finally { clearInterval(timer); go.disabled = false; }
+            finally { clearInterval(timer); setBusy(false); }
         });
 
         function num(v, d) { const n = Number(v); return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: d == null ? 1 : d }) : FP.esc(String(v)); }
@@ -219,11 +233,11 @@
                 return '<div class="ai-box" style="left:' + (b.x * 100) + '%;top:' + (b.y * 100) + '%;width:' + (b.w * 100) + '%;height:' + (b.h * 100) + '%;border-color:' + FP.esc(col) + ';background:' + FP.esc(col) + '22">' +
                     '<span style="background:' + FP.esc(col) + '">' + (rm.number ? rm.number + '. ' : '') + FP.esc(rm.name || '') + '</span></div>';
             }).join('');
-            // Summary
-            const stats = statRows(r);
-            document.getElementById('ai-summary-box').innerHTML = '<h2>Summary</h2>' +
-                (stats.length ? '<dl class="ai-stats">' + stats.map(s => '<div><dt>' + FP.esc(s[0]) + '</dt><dd>' + s[1] + '</dd></div>').join('') + '</dl>' : '') +
-                (r.summary ? '<p>' + FP.esc(r.summary) + '</p>' : '');
+            // What was found
+            document.getElementById('ai-found').textContent = rooms.length + (rooms.length === 1 ? ' room' : ' rooms') + ' detected';
+            document.getElementById('ai-line').innerHTML = statRows(r).filter(s => s[0] !== 'Rooms').map(s => FP.esc(s[0]) + ' <b>' + s[1] + '</b>').join(' · ');
+            document.getElementById('ai-chips').innerHTML = rooms.map(rm => '<span style="--c:' + FP.esc(rm.color || '#90a4ae') + '">' + FP.esc(rm.name || 'Room') + '</span>').join('');
+            document.getElementById('ai-text').textContent = r.summary || '';
             // Rooms table
             document.getElementById('ai-rooms').innerHTML = rooms.length ? '<table class="ai-table"><thead><tr><th>#</th><th>Room</th><th>Type</th><th>Size</th><th>Area</th><th>Door / window</th></tr></thead><tbody>' + rooms.map(rm => {
                 const u = rm.unit || '', est = rm.estimated ? '≈ ' : '';

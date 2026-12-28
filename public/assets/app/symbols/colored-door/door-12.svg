@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 42">
+  <defs><style>.bf1{fill:#d15400}.bf2{fill:#fff}</style></defs>
+  <g id="Bifold_Door">
+    <rect class="bf1" y="36" width="60" height="4"/>
+    <rect class="bf2" x="2" y="37" width="56" height="2"/>
+    <path class="bf1" d="M5,37L15,10l10,27" fill="none" stroke="#d15400" stroke-width="1.5"/>
+    <path class="bf1" d="M25,37L35,10l10,27" fill="none" stroke="#d15400" stroke-width="1.5"/>
+    <rect class="bf1" x="5" y="8" width="10" height="30" rx="1" opacity=".15"/>
+    <rect class="bf1" x="15" y="8" width="10" height="30" rx="1" opacity=".1"/>
+    <rect class="bf1" x="25" y="8" width="10" height="30" rx="1" opacity=".15"/>
+    <rect class="bf1" x="35" y="8" width="10" height="30" rx="1" opacity=".1"/>
+    <line x1="15" y1="8" x2="15" y2="37" stroke="#d15400" stroke-width="1"/>
+    <line x1="35" y1="8" x2="35" y2="37" stroke="#d15400" stroke-width="1"/>
+    <rect class="bf2" x=".5" y="36.5" width="3.5" height="3.5"/>
+    <path class="bf1" d="M4.2,40.2H.3V36.3h3.9v3.9ZM.8,39.7h2.9V36.8H.8v2.9Z"/>
+    <rect class="bf2" x="56" y="36.5" width="3.5" height="3.5"/>
+    <path class="bf1" d="M59.7,40.2h-3.9V36.3h3.9v3.9Zm-3.4-.5h2.9V36.8h-2.9v2.9Z"/>
+  </g>
+</svg>

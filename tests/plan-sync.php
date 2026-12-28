@@ -203,6 +203,44 @@ check('web app: save, change, list, get, delete', ($webCall($webPlan)['ok'] ?? f
     && $webCall(['client' => $phone(), 'source' => 'web', 'delete' => 'web1'])['deleted'] === true && $webCall(null, '?list=1')['plans'] === []);
 check('web app plans are not on the phones', !in_array('web1', $ids($list($b)), true));
 
+// ---- phone plans in the web app: the same Google account, read only
+$cookie = static function (int $user): string {
+    $t = bin2hex(random_bytes(32));
+    Database::pdo()->prepare("INSERT INTO user_sessions (user_id, token_hash, expires_at) VALUES (:u, :h, datetime('now', '+1 hour'))")->execute(['u' => $user, 'h' => hash('sha256', $t)]);
+    return $t;
+};
+$web = static function (string $query, ?string $t = null, ?array $post = null) use ($addr): array {
+    global $raw;
+    $c = curl_init("http://$addr/api/v1/plans.php$query");
+    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $t ? ["Cookie: fpd_user=$t"] : [])]
+        + ($post ? [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($post)] : []));
+    $raw = (string) curl_exec($c);
+    return [curl_getinfo($c, CURLINFO_RESPONSE_CODE), json_decode($raw, true)];
+};
+$google = static fn (string $id): array => ['firebase' => ['identities' => ['google.com' => [$id]]]];
+Database::pdo()->exec("INSERT INTO users (google_sub, email) VALUES ('5551', 'gina@example.test'), ('5552', 'hugo@example.test')"); // signed in on the website first
+[$gina, $hugo] = Database::pdo()->query("SELECT id FROM users WHERE google_sub IN ('5551', '5552') ORDER BY google_sub")->fetchAll(PDO::FETCH_COLUMN);
+$g1 = $phone(); $g2 = $phone(); $h1 = $phone();
+$sign($g1, 'gina-uid', 'android', $google('5551')); $sign($g2, 'gina-uid', 'ios', $google('5551')); $sign($h1, 'hugo-uid', 'android', $google('5552'));
+$save($g1, 'home', 'Home', null); $save($g2, 'loft', 'Loft', null, 'ios'); $save($h1, 'secret', 'Secret', null);
+$ginaWeb = $cookie((int) $gina);
+$r = $web('?phone=1', $ginaWeb);
+$found = array_column($r[1]['plans'] ?? [], 'source', 'id'); ksort($found);
+check('web: own plans of both apps, nobody else\'s', $r[0] === 200 && $found === ['home' => 'android', 'loft' => 'ios']);
+$r = $web('?phone=android&id=home', $ginaWeb);
+check('web: one plan with its version', $r[0] === 200 && $r[1]['version'] === 1 && $r[1]['plan']['name'] === 'Home');
+check('web: another account\'s plan is 404', $web('?phone=android&id=secret', $ginaWeb)[0] === 404);
+check('web: wrong app or odd values are 404', $web('?phone=ios&id=home', $ginaWeb)[0] === 404 && $web('?phone=web&id=home', $ginaWeb)[0] === 404 && $web('?phone[]=android&id=home', $ginaWeb)[0] === 404);
+check('web: signed out is 401', $web('?phone=1')[0] === 401 && $web('?phone=android&id=home')[0] === 401);
+$web('', $ginaWeb, ['client' => $phone(), 'source' => 'web', 'delete' => 'home']);
+$web('', $ginaWeb, ['client' => $phone(), 'source' => 'android', 'delete' => 'home']);
+$web('', $ginaWeb, ['client' => $phone(), 'source' => 'web', 'plan' => ['id' => 'home', 'name' => 'Web copy', 'walls' => []]]);
+check('web: the phone\'s plan can\'t be changed or deleted from there', $get($g1, 'home')[1]['plan']['name'] === 'Home' && $get($g1, 'home')[1]['version'] === 1);
+check('web: a password account with the same email is someone else', (static function () use ($phone, $sign, $save, $web, $ginaWeb): bool {
+    $p = $phone(); $sign($p, 'pw-uid', 'android', ['email' => 'gina@example.test']); $save($p, 'pw-plan', 'Not hers', null);
+    return !in_array('pw-plan', array_column($web('?phone=1', $ginaWeb)[1]['plans'], 'id'), true);
+})());
+
 Database::pdo()->exec("INSERT INTO api_hits (ip, bucket) WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 3000) SELECT '127.0.0.1', 'plans-read' FROM n");
 check('too many lists: 429, saving still works', $list($b)[0] === 429 && $save($b, 'p9', 'x', null)[0] === 200);
 check('no PHP errors', !preg_match('/PHP (Warning|Fatal|Notice|Deprecated)|plans\.php:/', (string) file_get_contents($log)));

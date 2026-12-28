@@ -12,26 +12,42 @@ const SYMBOL_BASE = root.dataset.symbolsBase;
 const M = 0.01;                          // cm → m
 const BASE_WALL_H = 280;                 // cm, scaled by the wall height setting
 const DOOR_H = 210, SILL_H = 90, WIN_TOP = 210, LOW_WALL_H = 110;
-const DEFAULTS = { realFurniture: true, wallView: 'low', wallHeight: 1, wallColor: '#ede8e0', floor: 'room', furniture: true, doors: true, doorsOpen: false, windows: true, labels: true, shadows: true };
+const DEFAULTS = { realFurniture: true, wallView: 'cutaway', wallHeight: 1, wallColor: '#ede8e0', floor: 'room', furniture: true, doors: true, doorsOpen: false, windows: true, labels: true, shadows: true };
 // Typical heights (cm) for library categories, so furniture reads as 3D blocks.
 const ITEM_H = { furniture: 55, tables: 75, desk: 75, appliance: 90, cooking: 90, dishwashers: 85, sinks: 85, bathtub: 55, toilet: 40, stairs: 120, architecture: 100, garden: 40, pool: 5, posts: 120, electrical: 30, havc: 60, communication: 40, basic: 40, doors: 5, windows: 5, gates: 120, linegates: 120, 'number-gates': 120, rooms: 2, custom: 2 };
 
+// ?export=1: opened out of sight by the editor's export dialog (export.js), which owns the plan.
+const isExport = new URLSearchParams(location.search).get('export') === '1' && window.parent !== window;
 let opts = loadOpts();
 function loadOpts() {
     try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('fpd_3d') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); }
 }
-function saveOpts() { try { localStorage.setItem('fpd_3d', JSON.stringify(opts)); } catch (e) { /* ignore */ } }
+function saveOpts() { if (isExport) return; try { localStorage.setItem('fpd_3d', JSON.stringify(opts)); } catch (e) { /* ignore */ } }
 
 // ------------------------------------------------------------------ plan
 const params = new URLSearchParams(location.search);
 const planId = params.get('plan');
-const plan = planId && window.FPStore ? FPStore.get(planId) : null;
+// ?draft=1: the signed-out drawing the editor keeps in this tab (sessionStorage 'fpd_draft').
+const isDraft = !planId && params.get('draft') === '1';
+function readDraft() { try { return JSON.parse(sessionStorage.getItem('fpd_draft') || 'null'); } catch (e) { return null; } }
+const plan = isExport ? window.parent.FPEditor.exportHost.plan() : planId && window.FPStore ? FPStore.get(planId) : (isDraft ? readDraft() : null);
 if (planId) document.getElementById('back-link').href = FP.url('/app/editor?plan=' + encodeURIComponent(planId));
+else if (isDraft) document.getElementById('back-link').href = FP.url('/app/editor');
 const hasContent = plan && ((plan.walls || []).length || (plan.rooms || []).length);
 if (!hasContent) {
     document.getElementById('empty').hidden = false;
     if (plan) document.getElementById('empty-text').textContent = 'This plan has no walls or rooms yet. Draw some in the editor first.';
-    else if (planId) document.getElementById('empty-text').textContent = 'That plan was not found in this browser.';
+    else if (planId) {
+        document.getElementById('empty-text').textContent = 'That plan was not found in this browser.';
+        // Maybe it is in the account but not downloaded here yet.
+        if (window.FPAuth && FPAuth.user()) {
+            document.getElementById('empty-text').textContent = 'Loading this plan from your account…';
+            FPSync.pull().then(() => {
+                if (FPStore.get(planId)) location.reload();
+                else document.getElementById('empty-text').textContent = 'That plan was not found in your account.';
+            });
+        }
+    }
     root.querySelectorAll('.ed-actions button').forEach(b => { b.disabled = true; });
 } else {
     document.getElementById('plan-title').textContent = (plan.name || 'Untitled plan') + ' — 3D';
@@ -56,7 +72,7 @@ function init() {
     scene.background = new THREE.Color('#e8eef5');
     scene.fog = new THREE.Fog('#e8eef5', 40, 120);
 
-    const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 500);
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.05, 500);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.maxPolarAngle = Math.PI / 2 - 0.03;
@@ -136,6 +152,13 @@ function init() {
     };
     const TILE_M = { wood: 2, tiles: 1.2, marble: 1.2, concrete: 3 };
     const texCache = {};
+    // The plan's own floor pictures, repeated every 4 m as in the editor.
+    function floorPicture(n) {
+        if (texCache['p' + n]) return texCache['p' + n];
+        const t = new THREE.Texture(loadSymbol('../floors/' + n + '.jpg')); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 4, 1 / 4); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+        if (t.image.complete && t.image.naturalWidth) t.needsUpdate = true; else t.image.addEventListener('load', () => { t.needsUpdate = true; });
+        return texCache['p' + n] = t;
+    }
     function getFloorTex(kind) { return texCache[kind] || (texCache[kind] = floorTex[kind]()); }
 
     // ------------------------------------------------------------------ build
@@ -174,7 +197,7 @@ function init() {
         const mid = (s0 + s1) / 2;
         const m = box(len * M, (h1 - h0) * M, depth * M, mat === materials.wall ? solidWall() : mat);
         m.position.set((w.x1 + ux * mid) * M, (h0 + h1) / 2 * M, (w.y1 + uy * mid) * M);
-        m.rotation.y = -ang;
+        m.rotation.y = -ang; m.userData.cad = mat === materials.wall ? 'WALLS' : 'WINDOWS';
         if (curWall) curWall.meshes.push(m);
         group.add(m); return m;
     }
@@ -217,8 +240,18 @@ function init() {
         });
     }
 
-    function build() {
+    // Materials/textures made by build() for one scene (floors, labels, item tops). Shared ones
+    // (the materials above, cached textures, furniture3d's cache) are never in this list.
+    let owned = [];
+    const own = (x) => { owned.push(x); return x; };
+    function freeScene() {
+        [group, labelGroup].forEach(g => g.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); }));
+        owned.forEach(x => { if (x.map) x.map.dispose(); x.dispose(); });
+        owned = [];
         group.clear(); labelGroup.clear();
+    }
+    function build() {
+        freeScene();
         builtView = wallView();
         const wallH = builtView === 'low' ? LOW_WALL_H : BASE_WALL_H * opts.wallHeight;
         materials.wall.color.set(opts.wallColor); materials.wallFaded.color.set(opts.wallColor);
@@ -230,12 +263,13 @@ function init() {
             const shape = new THREE.Shape(r.pts.map(p => new THREE.Vector2(p.x * M, -p.y * M)));
             const geo = new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI / 2);
             let mat;
-            if (opts.floor === 'room') mat = new THREE.MeshStandardMaterial({ color: floorColor(r.color), roughness: 0.9 });
+            if (opts.floor === 'room' && r.pic && window.FPFloors[r.pic]) mat = own(new THREE.MeshStandardMaterial({ map: floorPicture(r.pic), roughness: 0.85 }));
+            else if (opts.floor === 'room') mat = own(new THREE.MeshStandardMaterial({ color: floorColor(r.color), roughness: 0.9 }));
             else {
                 const t = getFloorTex(opts.floor).clone(); t.needsUpdate = true; t.repeat.set(1 / TILE_M[opts.floor], 1 / TILE_M[opts.floor]);
-                mat = new THREE.MeshStandardMaterial({ map: t, roughness: opts.floor === 'marble' ? 0.3 : 0.85 });
+                mat = own(new THREE.MeshStandardMaterial({ map: t, roughness: opts.floor === 'marble' ? 0.3 : 0.85 }));
             }
-            const mesh = new THREE.Mesh(geo, mat); mesh.position.y = 0.002; mesh.receiveShadow = true; group.add(mesh);
+            const mesh = new THREE.Mesh(geo, mat); mesh.position.y = 0.002; mesh.receiveShadow = true; mesh.userData.cad = 'FLOORS'; group.add(mesh);
             if (opts.labels) labelGroup.add(makeLabel(r));
         });
 
@@ -290,7 +324,7 @@ function init() {
         const pivot = new THREE.Group(); pivot.position.set(hx * M, 0, hy * M); pivot.rotation.y = -angle;
         const leaf = box((width - 2) * M, h * M, 4 * M, materials.door); leaf.position.set((width / 2) * M, h / 2 * M, 0);
         const knob = box(0.03, 0.03, 0.09, materials.frame, false); knob.position.set((width - 12) * M, 1.0, 0);
-        pivot.add(leaf, knob); group.add(pivot);
+        pivot.add(leaf, knob); pivot.userData.cad = 'DOORS'; group.add(pivot);
         return pivot;
     }
 
@@ -298,12 +332,12 @@ function init() {
         const rot = -(it.rot || 0) * Math.PI / 180;
         // Realistic 3D model when the item type is known (beds, sofas, kitchen, bathroom, garden…).
         const model = opts.realFurniture ? createFurniture(it) : null;
-        if (model) { model.position.set(it.x * M, 0, it.y * M); model.rotation.y = rot; group.add(model); return; }
+        if (model) { model.position.set(it.x * M, 0, it.y * M); model.rotation.y = rot; model.userData.cad = 'FURNITURE'; group.add(model); return; }
         // Otherwise: symbols (arrows, labels, markers) lie flat on the floor; with realistic
         // furniture off, items are blocks with their symbol on top.
         const flat = opts.realFurniture;
         const h = flat ? 1 : (ITEM_H[it.cat] ?? 45);
-        const topMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, transparent: flat });
+        const topMat = own(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, transparent: flat }));
         const key = it.cat + '/' + it.file;
         const img = symbolImages[key] || (symbolImages[key] = loadSymbol(key));
         const apply = () => {
@@ -311,17 +345,66 @@ function init() {
             const ar = it.w / it.h; c.width = ar >= 1 ? res : Math.round(res * ar); c.height = ar >= 1 ? Math.round(res / ar) : res;
             const x = c.getContext('2d'); if (!flat) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
             x.drawImage(img, 0, 0, c.width, c.height);
+            if (!owned.includes(topMat)) return;       // the scene was rebuilt before the image loaded
             const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; topMat.map = t; topMat.needsUpdate = true;
         };
         if (img.complete && img.naturalWidth) apply(); else img.addEventListener('load', apply, { once: true });
-        const side = flat ? new THREE.MeshBasicMaterial({ visible: false }) : materials.side;
+        const side = flat ? own(new THREE.MeshBasicMaterial({ visible: false })) : materials.side;
         const mats = [side, side, topMat, side, side, side];
         const m = new THREE.Mesh(new THREE.BoxGeometry(it.w * M, Math.max(h, 1) * M, it.h * M), mats);
         m.castShadow = h > 10; m.receiveShadow = true;
         m.position.set(it.x * M, Math.max(h, 1) / 2 * M, it.y * M);
         m.rotation.y = rot;
+        // Arrows, texts and wiring marks are drawing symbols, not things: they stay out of 3D CAD files.
+        if (!['basic', 'communication', 'rooms', 'doors', 'windows', 'electrical', 'custom'].includes(it.cat)) { m.userData.cad = 'FURNITURE'; m.userData.cadH = (ITEM_H[it.cat] ?? 45) * M; }
         group.add(m);
     }
+
+    // ------------------------------------------------------------------ export (used by export.js)
+    /** The first view of the plan as a canvas of w × h pixels. */
+    async function picture(w, h) {
+        await Promise.all(Object.values(symbolImages).map(i => i.complete ? null : new Promise(r => { i.addEventListener('load', r); i.addEventListener('error', r); })));
+        renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+        camera.aspect = w / h; mode = 'orbit'; labelGroup.visible = opts.labels; resetView(); updateCutaway(true);
+        renderer.render(scene, camera);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(renderer.domElement, 0, 0, w, h);   // same task: the drawing buffer isn't kept
+        return c;
+    }
+    /** The building as flat surfaces in plan centimetres, z up: full walls, closed doors, furniture as closed boxes. */
+    function faces() {
+        const before = opts, out = [], v = new THREE.Vector3();
+        const put = (layer, matrix, pts) => out.push({ layer, pts: pts.map(p => { v.set(...p).applyMatrix4(matrix); return [v.x / M, v.z / M, v.y / M]; }) });
+        opts = Object.assign({}, opts, { wallView: 'full', furniture: true, realFurniture: true, doors: true, doorsOpen: false, windows: true });
+        build(); group.updateMatrixWorld(true);
+        group.children.forEach(top => {
+            const layer = top.userData.cad; if (!layer) return;
+            top.traverse(m => {
+                if (!m.isMesh) return;
+                const g = m.geometry;
+                if (layer === 'FLOORS') {
+                    const p = g.attributes.position, ix = g.index;
+                    for (let i = 0; i < ix.count; i += 3) put(layer, m.matrixWorld, [0, 1, 2].map(k => { const n = ix.getX(i + k); return [p.getX(n), 0 - m.position.y, p.getZ(n)]; }));
+                    return;
+                }
+                g.computeBoundingBox();
+                const a = g.boundingBox.min.toArray(), z = g.boundingBox.max.toArray();
+                if (top.userData.cadH) { const half = (z[1] - a[1]) / 2; a[1] = -half; z[1] = -half + top.userData.cadH; }
+                const thin = [0, 1, 2].find(k => z[k] - a[k] < 1e-4);
+                const c = (x, y, w) => [x ? z[0] : a[0], y ? z[1] : a[1], w ? z[2] : a[2]];
+                const sides = [   // corners anticlockwise seen from outside, by axis: low side, high side
+                    [[c(0, 0, 0), c(0, 0, 1), c(0, 1, 1), c(0, 1, 0)], [c(1, 0, 0), c(1, 1, 0), c(1, 1, 1), c(1, 0, 1)]],
+                    [[c(0, 0, 0), c(1, 0, 0), c(1, 0, 1), c(0, 0, 1)], [c(0, 1, 0), c(0, 1, 1), c(1, 1, 1), c(1, 1, 0)]],
+                    [[c(0, 0, 0), c(0, 1, 0), c(1, 1, 0), c(1, 0, 0)], [c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)]]
+                ];
+                if (thin !== undefined) put(layer, m.matrixWorld, sides[thin][1]);     // a flat disc: one surface
+                else sides.forEach(pair => pair.forEach(q => put(layer, m.matrixWorld, q)));
+            });
+        });
+        opts = before; build();
+        return out;
+    }
+    const dispose = () => { renderer.setAnimationLoop(null); renderer.dispose(); renderer.forceContextLoss(); };
     function loadSymbol(key) {
         const img = new Image(); img.decoding = 'async';
         img.src = SYMBOL_BASE + key.split('/').map(encodeURIComponent).join('/');
@@ -337,7 +420,7 @@ function init() {
         x.fillStyle = 'rgba(0,29,54,.82)'; x.beginPath(); x.roundRect(0, 0, w, c.height, 18); x.fill();
         x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name, w / 2, c.height / 2 + 2);
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+        const s = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })));
         const hgt = 0.28; s.scale.set(hgt * w / c.height, hgt, 1);
         let cx = 0, cy = 0; r.pts.forEach(p => { cx += p.x; cy += p.y; });
         s.position.set(cx / r.pts.length * M, (wallView() === 'low' ? LOW_WALL_H : BASE_WALL_H * opts.wallHeight) * M + 0.4, cy / r.pts.length * M);
@@ -349,37 +432,43 @@ function init() {
     let mode = 'orbit';
     const walk = { yaw: 0, pitch: 0, keys: new Set(), joy: { x: 0, y: 0 }, look: null };
     const EYE = 1.6;
+    // First view of the Android app (PerspectiveCamera.kt framing): far enough back that every
+    // corner stays on screen however the view is turned.
+    const FOV = 52;
+    // The field of view covers the shorter side of the screen, as on the phone.
+    function fitFov() {
+        const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) / Math.min(1, camera.aspect);
+        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(t)); camera.updateProjectionMatrix();
+    }
+    // Near a corner of the largest room, looking along its longest free diagonal (WalkStart.kt).
+    function walkStart() {
+        const rooms = (plan.rooms || []).filter(r => r.pts && r.pts.length >= 3);
+        if (!rooms.length) return null;
+        const area = r => Math.abs(r.pts.reduce((s, p, i) => { const q = r.pts[(i + 1) % r.pts.length]; return s + p.x * q.y - q.x * p.y; }, 0));
+        const pts = rooms.reduce((a, c) => (area(c) > area(a) ? c : a)).pts, pairs = [];
+        pts.forEach((a, i) => pts.slice(i + 1).forEach(q => pairs.push([a, q])));
+        pairs.sort((m, n) => Math.hypot(n[1].x - n[0].x, n[1].y - n[0].y) - Math.hypot(m[1].x - m[0].x, m[1].y - m[0].y));
+        const free = pairs.find(([a, q]) => [0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9].every(t => inPoly(a.x + (q.x - a.x) * t, a.y + (q.y - a.y) * t, pts)));
+        if (!free) return null;
+        const [a, q] = free, gx = q.x - a.x, gy = q.y - a.y;
+        return { x: a.x + gx * 0.2, y: a.y + gy * 0.2, yaw: Math.atan2(-gx, -gy) };
+    }
     function resetView() {
+        fitFov();
         if (mode === 'orbit') {
-            camera.fov = 50; camera.updateProjectionMatrix();
-            controls.target.copy(center);
-            // Steep angle so every floor shows; the plan's long side runs across the screen's long side.
-            const pw = (b.x1 - b.x0) * M, pd = (b.y1 - b.y0) * M;
-            const sideways = (pd > pw) === (camera.aspect >= 1);
-            const dir = new THREE.Vector3(sideways ? 0.62 : 0.22, 1.25, sideways ? 0.22 : 0.62).normalize();
-            // Distance that fits the side running across the screen in the horizontal field of view
-            // and the other side in the vertical one.
-            const across = Math.max(2, sideways ? pd : pw), upDown = Math.max(2, sideways ? pw : pd);
-            const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
-            const dist = Math.max(across / 2 / Math.tan(hf), upDown / 2 / Math.tan(vf)) * (camera.aspect < 1 ? 1.6 : 1.38) + 1.5;
-            camera.position.copy(center).addScaledVector(dir, dist);
+            const wallH = (builtView === 'low' ? LOW_WALL_H : BASE_WALL_H * opts.wallHeight) * M;
+            const w = (b.x1 - b.x0) * M, d = (b.y1 - b.y0) * M, side = Math.max(w, d);
+            const dist = Math.min(Math.max(side * 1.55, Math.hypot(w, d) * 1.21 + wallH * 0.16, side * 0.35, 1.2), Math.max(side * 6, 15));
+            // A home with several rooms is seen from higher up, so its walls don't hide what is in them.
+            const overview = (plan.rooms || []).length > 1;
+            const yaw = THREE.MathUtils.degToRad(overview ? 60 : 35), pitch = THREE.MathUtils.degToRad(overview ? 52 : 18);
+            controls.target.set(center.x, wallH / 2, center.z);
+            camera.position.copy(controls.target).add(new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw)).multiplyScalar(dist));
             controls.update();
         } else {
-            camera.fov = 70; camera.updateProjectionMatrix();
-            // Start inside the largest room, looking along its longer side.
-            const rooms = (plan.rooms || []).filter(r => r.pts && r.pts.length >= 3);
-            let start = { x: center.x, z: center.z };
-            if (rooms.length) {
-                const area = r => { let s = 0; r.pts.forEach((p, i) => { const q = r.pts[(i + 1) % r.pts.length]; s += p.x * q.y - q.x * p.y; }); return Math.abs(s); };
-                const big = rooms.reduce((a, c) => (area(c) > area(a) ? c : a));
-                const bx = big.pts.map(p => p.x), by = big.pts.map(p => p.y);
-                const x0 = Math.min(...bx), x1 = Math.max(...bx), y0 = Math.min(...by), y1 = Math.max(...by);
-                // Stand near one end of the room and look down its longer side.
-                if (y1 - y0 >= x1 - x0) { start = { x: (x0 + x1) / 2 * M, z: (y1 - (y1 - y0) * 0.15) * M }; walk.yaw = 0; }
-                else { start = { x: (x0 + (x1 - x0) * 0.15) * M, z: (y0 + y1) / 2 * M }; walk.yaw = -Math.PI / 2; }
-            } else walk.yaw = 0;
-            camera.position.set(start.x, EYE, start.z);
-            walk.pitch = -0.08;
+            const start = walkStart();
+            camera.position.set(start ? start.x * M : center.x, EYE, start ? start.y * M : center.z);
+            walk.yaw = start ? start.yaw : 0; walk.pitch = 0;
         }
     }
     function setMode(m) {
@@ -484,11 +573,11 @@ function init() {
     function resize() {
         const r = stage.getBoundingClientRect();
         renderer.setSize(r.width, r.height, false);
-        camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+        camera.aspect = r.width / Math.max(1, r.height); fitFov();
     }
     window.addEventListener('resize', resize);
     const clock = new THREE.Clock();
-    renderer.setAnimationLoop(() => {
+    if (!isExport) renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
         if (mode === 'orbit') controls.update(); else updateWalk(dt);
         updateCutaway(false);
@@ -500,6 +589,6 @@ function init() {
     function flash(text) { const h = document.getElementById('hint'); h.textContent = text; h.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { h.hidden = true; }, 5000); }
 
     syncPanel(); changed(); resize(); setMode('orbit');
-    flash('Overview with low walls so every room is visible. Use Settings for full or cut-away walls, or Walk to look around inside.');
-    window.FP3D = { scene, camera, controls, setMode, opts: () => opts };
+    flash('Walls facing you fade so every room is visible. Use Walk to look around inside.');
+    window.FP3D = { scene, camera, controls, setMode, opts: () => opts, picture, faces, dispose };
 }

@@ -1,22 +1,22 @@
 <?php /** @var array $templates */
-$headClass = 'page-head-plan';
+$headLead = 'Jump-start your design with a ready-made floor plan template.';
+$cats = array_unique(array_column($templates, 'cat'));
+$headBottom = '<div class="tabs glass-tabs" data-filter-group role="toolbar" aria-label="Filter templates"><button type="button" class="is-active" data-filter="all">All</button>';
+foreach ($cats as $c) {
+    $headBottom .= '<button type="button" data-filter="' . e($c) . '">' . (int) $c . ' Bed</button>';
+}
+$headBottom .= '</div>';
 require ROOT_DIR . '/views/app/_head.php';
-$counts = array_count_values(array_column($templates, 'cat'));
 ?>
 <div class="page-body">
     <div class="a-container">
-        <div class="tabs" data-filter-group role="toolbar" aria-label="Filter templates">
-            <button type="button" class="is-active" data-filter="all">All (<?= count($templates) ?>)</button>
-            <button type="button" data-filter="1bed">1 Bed Apartment (<?= $counts['1bed'] ?? 0 ?>)</button>
-            <button type="button" data-filter="2bed">2 Bed Apartment (<?= $counts['2bed'] ?? 0 ?>)</button>
-            <button type="button" data-filter="3bed">3 Bed Apartment (<?= $counts['3bed'] ?? 0 ?>)</button>
-        </div>
-        <div class="grid grid-4">
-            <?php foreach ($templates as $t): ?>
-                <a class="tool-card" style="padding:14px" data-cat="<?= e($t['cat']) ?>" data-template data-name="<?= e($t['name']) ?>" href="<?= e(url('/assets/app/templates/' . $t['file'])) ?>">
-                    <img src="<?= e(url('/assets/app/templates/' . $t['file'])) ?>" alt="<?= e($t['name']) ?>" loading="lazy" style="aspect-ratio:4/3;object-fit:contain;width:100%;background:#fff">
-                    <h3 style="font-size:1.15rem;margin-top:8px"><?= e($t['name']) ?></h3>
-                    <span class="link-arrow">View →</span>
+        <div class="tpl-grid">
+            <?php foreach ($templates as $i => $t): ?>
+                <?php $p = $t['plan']; $meta = $p ? sprintf('%d bed • %d bath • %s × %s m', $p['bedrooms'], $p['bathrooms'], round($p['width'] / 100, 1), round($p['length'] / 100, 1)) : ''; ?>
+                <a class="tpl-card pop" style="--i:<?= $i ?>" data-cat="<?= e($t['cat']) ?>" data-template data-meta="<?= e($meta) ?>" data-use="<?= $p ? e(url('/app/editor') . '?template=' . $t['cat'] . '-' . $t['num']) : '' ?>" data-name="<?= e($t['name']) ?>" href="<?= e(url('/assets/app/templates/' . $t['file'])) ?>">
+                    <img src="<?= e(url('/assets/app/templates/' . $t['file'])) ?>" alt="" loading="lazy">
+                    <b><?= (int) $t['cat'] ?> Bed</b>
+                    <strong><?= e($t['name']) ?></strong>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -26,9 +26,10 @@ $counts = array_count_values(array_column($templates, 'cat'));
     <figure>
         <img src="" alt="">
         <figcaption>
-            <strong></strong>
-            <span style="display:flex;gap:10px">
-                <a class="btn btn-sm" data-download href="#" download><?= icon('download') ?> Download</a>
+            <div><strong></strong><small></small></div>
+            <span class="lb-actions">
+                <a class="btn btn-sm" data-use-template href="#"><?= icon('pencil') ?> Use this template</a>
+                <a class="btn btn-sm btn-dark" data-download href="#" download><?= icon('download') ?> Download</a>
                 <button class="btn btn-sm btn-dark" type="button" data-close>Close</button>
             </span>
         </figcaption>

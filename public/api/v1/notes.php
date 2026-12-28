@@ -7,7 +7,7 @@ declare(strict_types=1);
  * POST {"client": "<hex>", "source": "web|android|ios", "notes": [{title, content, ...}, ...]}
  * The list replaces everything stored for that device, or for the signed-in account when it
  * comes from the web app (send [] after deleting all notes).
- * GET (web app, signed in) → {"ok": true, "notes": [{title, content, updatedAt}]}
+ * GET (web app, signed in) → {"ok": true, "notes": [{title, content, category, updatedAt}]}
  * Same private client id and limits model as /api/v1/plans.php.
  */
 require dirname(__DIR__, 3) . '/src/bootstrap.php';

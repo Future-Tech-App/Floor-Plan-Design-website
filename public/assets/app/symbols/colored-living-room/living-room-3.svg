@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 118.39 131.39">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #2888bf;
+      }
+
+      .cls-2 {
+        fill: #ad2852;
+      }
+
+      .cls-3 {
+        clip-path: url(#clippath-2);
+      }
+
+      .cls-4 {
+        isolation: isolate;
+      }
+
+      .cls-5 {
+        fill: #d1993b;
+      }
+
+      .cls-6 {
+        fill: #bf5d28;
+      }
+
+      .cls-7 {
+        fill: #ab6028;
+      }
+
+      .cls-8 {
+        clip-path: url(#clippath-1);
+      }
+
+      .cls-9 {
+        clip-path: url(#clippath-4);
+      }
+
+      .cls-10 {
+        fill: #ab28bf;
+      }
+
+      .cls-11 {
+        mix-blend-mode: screen;
+      }
+
+      .cls-12 {
+        clip-path: url(#clippath);
+      }
+
+      .cls-13 {
+        fill: none;
+      }
+
+      .cls-14 {
+        clip-path: url(#clippath-3);
+      }
+
+      .cls-15 {
+        clip-path: url(#clippath-5);
+      }
+
+      .cls-16 {
+        fill: #542200;
+      }
+    </style>
+    <clipPath id="clippath">
+      <path class="cls-2" d="m89.56,40.9v48.26c0,5.45-1.24,10.62-3.46,15.22-1.73,3.57-4.03,6.79-6.8,9.56-5.68,5.68-13.3,9.42-21.79,10.14-.98.08-1.98.13-2.99.13s-2.01-.04-2.99-.13c-12.62-1.07-23.32-8.82-28.57-19.7-2.23-4.6-3.47-9.76-3.47-15.22v-48.26c0-5.5,1.26-10.7,3.53-15.34,1.71-3.52,4-6.71,6.73-9.44,6.33-6.34,15.09-10.26,24.77-10.26,13.86,0,25.84,8.04,31.52,19.71,2.26,4.63,3.52,9.84,3.52,15.34Z"/>
+    </clipPath>
+    <clipPath id="clippath-1">
+      <path class="cls-13" d="m89.56,40.9v4.36H19.48v-4.36c0-5.5,1.26-10.7,3.53-15.34h63.02c2.26,4.63,3.52,9.84,3.52,15.34Z"/>
+    </clipPath>
+    <clipPath id="clippath-2">
+      <rect class="cls-13" x="19.48" y="45.26" width="70.08" height="19.71"/>
+    </clipPath>
+    <clipPath id="clippath-3">
+      <rect class="cls-13" x="19.48" y="64.97" width="70.08" height="19.71"/>
+    </clipPath>
+    <clipPath id="clippath-4">
+      <path class="cls-13" d="m89.56,84.68v4.49c0,5.45-1.24,10.62-3.46,15.22H22.95c-2.23-4.6-3.47-9.76-3.47-15.22v-4.49h70.08Z"/>
+    </clipPath>
+    <clipPath id="clippath-5">
+      <path class="cls-13" d="m86.09,104.38c-1.73,3.57-4.03,6.79-6.8,9.56-5.68,5.68-13.3,9.42-21.79,10.14h-5.98c-12.62-1.07-23.32-8.82-28.57-19.7h63.14Z"/>
+    </clipPath>
+  </defs>
+  <g class="cls-4">
+    <g id="Layer_2" data-name="Layer 2">
+      <g id="Layer_1-2" data-name="Layer 1">
+        <g>
+          <g>
+            <path class="cls-7" d="m93.72,38.92v52.23c0,5.9-1.39,11.49-3.88,16.47-1.93,3.86-4.51,7.35-7.61,10.35-6.36,6.15-14.89,10.19-24.38,10.97-1.1.09-2.22.14-3.34.14s-2.25-.05-3.34-.14c-14.12-1.15-26.1-9.54-31.97-21.32-2.49-4.98-3.89-10.57-3.89-16.47v-52.23c0-5.95,1.41-11.58,3.95-16.6,1.91-3.81,4.47-7.26,7.53-10.22C33.89,5.24,43.68,1,54.51,1c15.51,0,28.91,8.7,35.27,21.32,2.53,5.01,3.94,10.65,3.94,16.6Z"/>
+            <g class="cls-11">
+              <path class="cls-2" d="m89.56,40.9v48.26c0,5.45-1.24,10.62-3.46,15.22-1.73,3.57-4.03,6.79-6.8,9.56-5.68,5.68-13.3,9.42-21.79,10.14-.98.08-1.98.13-2.99.13s-2.01-.04-2.99-.13c-12.62-1.07-23.32-8.82-28.57-19.7-2.23-4.6-3.47-9.76-3.47-15.22v-48.26c0-5.5,1.26-10.7,3.53-15.34,1.71-3.52,4-6.71,6.73-9.44,6.33-6.34,15.09-10.26,24.77-10.26,13.86,0,25.84,8.04,31.52,19.71,2.26,4.63,3.52,9.84,3.52,15.34Z"/>
+              <g class="cls-12">
+                <g>
+                  <rect class="cls-16" x="96.54" y="-4.41" width="4.66" height="41.36" transform="translate(180.29 -42.14) rotate(135)"/>
+                  <rect class="cls-16" x="83.23" y="-4.41" width="4.66" height="41.36" transform="translate(157.57 -32.73) rotate(135)"/>
+                  <rect class="cls-16" x="69.93" y="-4.41" width="4.66" height="41.36" transform="translate(134.85 -23.32) rotate(135)"/>
+                  <rect class="cls-16" x="56.62" y="-4.41" width="4.66" height="41.36" transform="translate(112.13 -13.91) rotate(135)"/>
+                  <rect class="cls-16" x="43.31" y="-4.41" width="4.66" height="41.36" transform="translate(89.42 -4.5) rotate(135)"/>
+                  <rect class="cls-16" x="30" y="-4.41" width="4.66" height="41.36" transform="translate(66.7 4.91) rotate(135)"/>
+                  <rect class="cls-16" x="16.69" y="-4.41" width="4.66" height="41.36" transform="translate(43.98 14.32) rotate(135)"/>
+                </g>
+              </g>
+            </g>
+            <path class="cls-5" d="m89.56,40.9v4.36H19.48v-4.36c0-5.5,1.26-10.7,3.53-15.34h63.02c2.26,4.63,3.52,9.84,3.52,15.34Z"/>
+            <rect class="cls-6" x="19.48" y="45.26" width="70.08" height="19.71"/>
+            <rect class="cls-10" x="19.48" y="64.97" width="70.08" height="19.71"/>
+            <path class="cls-1" d="m89.56,84.68v4.49c0,5.45-1.24,10.62-3.46,15.22H22.95c-2.23-4.6-3.47-9.76-3.47-15.22v-4.49h70.08Z"/>
+          </g>
+          <g class="cls-11">
+            <g class="cls-8">
+              <g>
+                <rect class="cls-16" x="16.69" y="14.08" width="4.66" height="41.36" transform="translate(30.15 -3.27) rotate(45)"/>
+                <rect class="cls-16" x="30" y="14.08" width="4.66" height="41.36" transform="translate(34.05 -12.68) rotate(45)"/>
+                <rect class="cls-16" x="43.31" y="14.08" width="4.66" height="41.36" transform="translate(37.95 -22.09) rotate(45)"/>
+                <rect class="cls-16" x="56.62" y="14.08" width="4.66" height="41.36" transform="translate(41.85 -31.5) rotate(45)"/>
+                <rect class="cls-16" x="69.93" y="14.08" width="4.66" height="41.36" transform="translate(45.74 -40.91) rotate(45)"/>
+                <rect class="cls-16" x="83.23" y="14.08" width="4.66" height="41.36" transform="translate(49.64 -50.32) rotate(45)"/>
+                <rect class="cls-16" x="96.54" y="14.08" width="4.66" height="41.36" transform="translate(53.54 -59.73) rotate(45)"/>
+              </g>
+            </g>
+          </g>
+          <g class="cls-11">
+            <g class="cls-3">
+              <g>
+                <rect class="cls-16" x="96.54" y="35.97" width="4.66" height="41.36" transform="translate(208.84 26.79) rotate(135)"/>
+                <rect class="cls-16" x="83.23" y="35.97" width="4.66" height="41.36" transform="translate(186.12 36.2) rotate(135)"/>
+                <rect class="cls-16" x="69.93" y="35.97" width="4.66" height="41.36" transform="translate(163.4 45.61) rotate(135)"/>
+                <rect class="cls-16" x="56.62" y="35.97" width="4.66" height="41.36" transform="translate(140.68 55.02) rotate(135)"/>
+                <rect class="cls-16" x="43.31" y="35.97" width="4.66" height="41.36" transform="translate(117.97 64.43) rotate(135)"/>
+                <rect class="cls-16" x="30" y="35.97" width="4.66" height="41.36" transform="translate(95.25 73.84) rotate(135)"/>
+                <rect class="cls-16" x="16.69" y="35.97" width="4.66" height="41.36" transform="translate(72.53 83.25) rotate(135)"/>
+              </g>
+            </g>
+          </g>
+          <g class="cls-11">
+            <g class="cls-14">
+              <g>
+                <rect class="cls-16" x="19.94" y="56.17" width="4.66" height="41.36" transform="translate(60.87 6.76) rotate(45)"/>
+                <rect class="cls-16" x="33.25" y="56.17" width="4.66" height="41.36" transform="translate(64.76 -2.65) rotate(45)"/>
+                <rect class="cls-16" x="46.56" y="56.17" width="4.66" height="41.36" transform="translate(68.66 -12.06) rotate(45)"/>
+                <rect class="cls-16" x="59.87" y="56.17" width="4.66" height="41.36" transform="translate(72.56 -21.47) rotate(45)"/>
+                <rect class="cls-16" x="73.17" y="56.17" width="4.66" height="41.36" transform="translate(76.46 -30.88) rotate(45)"/>
+                <rect class="cls-16" x="86.48" y="56.17" width="4.66" height="41.36" transform="translate(80.35 -40.29) rotate(45)"/>
+                <rect class="cls-16" x="99.79" y="56.17" width="4.66" height="41.36" transform="translate(84.25 -49.7) rotate(45)"/>
+              </g>
+            </g>
+          </g>
+          <g class="cls-11">
+            <g class="cls-9">
+              <g>
+                <rect class="cls-16" x="97.06" y="75.91" width="4.66" height="41.36" transform="translate(237.97 94.6) rotate(135)"/>
+                <rect class="cls-16" x="83.76" y="75.91" width="4.66" height="41.36" transform="translate(215.26 104.01) rotate(135)"/>
+                <rect class="cls-16" x="70.45" y="75.91" width="4.66" height="41.36" transform="translate(192.54 113.42) rotate(135)"/>
+                <rect class="cls-16" x="57.14" y="75.91" width="4.66" height="41.36" transform="translate(169.82 122.83) rotate(135)"/>
+                <rect class="cls-16" x="43.83" y="75.91" width="4.66" height="41.36" transform="translate(147.1 132.24) rotate(135)"/>
+                <rect class="cls-16" x="30.53" y="75.91" width="4.66" height="41.36" transform="translate(124.39 141.65) rotate(135)"/>
+                <rect class="cls-16" x="17.22" y="75.91" width="4.66" height="41.36" transform="translate(101.67 151.06) rotate(135)"/>
+              </g>
+            </g>
+          </g>
+          <g class="cls-11">
+            <g class="cls-15">
+              <g>
+                <rect class="cls-16" x="13.94" y="94.44" width="4.66" height="41.36" transform="translate(86.17 22.21) rotate(45)"/>
+                <rect class="cls-16" x="27.25" y="94.44" width="4.66" height="41.36" transform="translate(90.07 12.8) rotate(45)"/>
+                <rect class="cls-16" x="40.56" y="94.44" width="4.66" height="41.36" transform="translate(93.96 3.39) rotate(45)"/>
+                <rect class="cls-16" x="53.86" y="94.44" width="4.66" height="41.36" transform="translate(97.86 -6.02) rotate(45)"/>
+                <rect class="cls-16" x="67.17" y="94.44" width="4.66" height="41.36" transform="translate(101.76 -15.43) rotate(45)"/>
+                <rect class="cls-16" x="80.48" y="94.44" width="4.66" height="41.36" transform="translate(105.66 -24.84) rotate(45)"/>
+                <rect class="cls-16" x="93.79" y="94.44" width="4.66" height="41.36" transform="translate(109.55 -34.25) rotate(45)"/>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -387,7 +387,7 @@ html { scroll-behavior: smooth; }
 .ah-account .acct-menu { right: 18px; }
 .acct-who { display: flex; align-items: center; gap: 10px; }
 .acct-who img, .acct-who > span:first-child { width: 40px; height: 40px; font-size: 16px; }
-.acct-who > span:last-child { display: flex; flex-direction: column; min-width: 0; font-size: 12.5px; color: var(--muted, #5f6b7a); line-height: 1.4; overflow-wrap: anywhere; }
+.acct-who > span:not(:first-child), .acct-who > img + span { display: flex; flex-direction: column; min-width: 0; font-size: 12.5px; color: var(--muted, #5f6b7a); line-height: 1.4; overflow-wrap: anywhere; }
 .acct-who strong { color: var(--navy); font-size: 14px; }
 .acct-note { margin: 12px 0; font-size: 12.5px; line-height: 1.5; color: #5f6b7a; }
 .acct-out { width: 100%; padding: 9px; border: 1px solid #dfe6ee; border-radius: 8px; background: #f6f8fb; font: 600 13px var(--sans); color: #b3261e; cursor: pointer; }
@@ -438,7 +438,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -.025em; color: var(--ink); }
 .ah-logo img { width: 40px; height: 40px; border-radius: 11px; border: 0; box-shadow: var(--shadow-sm); }
 .ah-logo span { font: 800 1.1rem/1 var(--serif); letter-spacing: -.02em; }
 .ah-nav { gap: 4px; }
-.ah-nav a { padding: 8px 14px; border-radius: 999px; border: 0; font: 600 14px var(--serif); color: #344054; letter-spacing: 0; }
+.ah-nav a { padding: 8px 14px; border-radius: 999px; border: 0; font: 600 14px var(--serif); color: #344054; letter-spacing: 0; white-space: nowrap; }
 .ah-nav a:hover { background: var(--soft); color: var(--ink); }
 .ah-nav a.active { background: #eef3ff; color: var(--blue); }
 .ah-cta { align-self: center; width: auto; height: 44px; margin-right: 18px; padding: 0 20px; border-radius: 999px; background: var(--grad); box-shadow: 0 10px 22px -10px rgba(79, 70, 229, .6); }

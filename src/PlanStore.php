@@ -167,9 +167,9 @@ final class PlanStore
                     $g['rooms'][] = ['pts' => array_map(static fn ($v) => [(float) $v['x'], (float) $v['y']], (array) $el['vertices']),
                         'name' => (string) ($el['name'] ?? ''), 'color' => self::argb($el['floorColor'] ?? null)];
                 } elseif (($type === 'door' || $type === 'window') && isset($el['position'])) {
-                    $g[$type . 's'][] = [(float) $el['position']['x'], (float) $el['position']['y'], (float) ($el['width'] ?? 80), (float) ($el['angle'] ?? 0)];
+                    $g[$type . 's'][] = [(float) $el['position']['x'], (float) $el['position']['y'], (float) ($el['width'] ?? 80), rad2deg((float) ($el['angle'] ?? 0))]; // the app's angles are radians
                 } elseif (($type === 'furniture' || $type === 'basic') && isset($el['position'])) {
-                    $g['items'][] = [(float) $el['position']['x'], (float) $el['position']['y'], (float) ($el['width'] ?? 50), (float) ($el['depth'] ?? $el['height'] ?? 50), (float) ($el['rotation'] ?? 0)];
+                    $g['items'][] = [(float) $el['position']['x'], (float) $el['position']['y'], (float) ($el['width'] ?? 50), (float) ($el['depth'] ?? $el['height'] ?? 50), rad2deg((float) ($el['rotation'] ?? $el['angle'] ?? 0))];
                 }
             }
             return $g;

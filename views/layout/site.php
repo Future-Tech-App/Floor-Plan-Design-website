@@ -53,7 +53,7 @@ $nav = [
         </div>
         <div class="topbar-links">
             <a href="<?= e(url('/support')) ?>">Help center</a>
-            <a href="<?= e(url('/app/')) ?>" class="topbar-strong">Open web app <?= icon('arrow') ?></a>
+            <a href="<?= e(url('/app')) ?>" class="topbar-strong">Open web app <?= icon('arrow') ?></a>
         </div>
     </div>
 </div>
@@ -71,7 +71,7 @@ $nav = [
             <?php foreach ($nav as $key => [$href, $label]): ?>
                 <a href="<?= e(url($href)) ?>" class="<?= $page === $key ? 'active' : '' ?>"<?= $page === $key ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
             <?php endforeach; ?>
-            <a class="btn btn-primary nav-cta" href="<?= e(url('/app/')) ?>">Start designing</a>
+            <a class="btn btn-primary nav-cta" href="<?= e(url('/app')) ?>">Start designing</a>
         </nav>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
             <?= icon('menu') ?>
@@ -100,7 +100,7 @@ $nav = [
                 <p>Open Floor Plan Designer in your browser right now, or take it with you on Android and iOS.</p>
             </div>
             <div class="cta-band-actions">
-                <a class="btn btn-light btn-lg" href="<?= e(url('/app/')) ?>">Open the web app <?= icon('arrow') ?></a>
+                <a class="btn btn-light btn-lg" href="<?= e(url('/app')) ?>">Open the web app <?= icon('arrow') ?></a>
                 <a class="btn btn-outline-light btn-lg" href="<?= e(url('/download')) ?>">Get the mobile app</a>
             </div>
         </div>

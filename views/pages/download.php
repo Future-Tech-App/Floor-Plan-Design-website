@@ -10,8 +10,8 @@ require ROOT_DIR . '/views/partials/page_banner.php';
         <article class="card store-card is-featured reveal">
             <span class="card-icon"><?= icon('monitor') ?></span>
             <h2>Web browser</h2>
-            <p>Every tool, right now, in Chrome, Edge, Safari or Firefox — on a computer, tablet or phone. Free, no ads, nothing to install. Sign in with Google to save your plans to your account.</p>
-            <a class="btn btn-light" href="<?= e(url('/app/')) ?>">Open the web app <?= icon('arrow') ?></a>
+            <p>Every tool, right now, in Chrome, Edge, Safari or Firefox — on a computer, tablet or phone. Free, no ads, nothing to install. Create a free account to save your plans to your account.</p>
+            <a class="btn btn-light" href="<?= e(url('/app')) ?>">Open the web app <?= icon('arrow') ?></a>
         </article>
         <article class="card store-card reveal">
             <span class="card-icon"><?= icon('device') ?></span>

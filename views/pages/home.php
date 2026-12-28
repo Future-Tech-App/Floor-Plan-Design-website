@@ -40,7 +40,7 @@ $faqs = [
             <h1>Plan, design &amp; visualize <span class="accent-text hero-underline">your dream home</span></h1>
             <p class="hero-lead">Draw accurate floor plans, furnish every room, walk through it in 3D and export professional plans — in your browser or on your phone.</p>
             <div class="hero-actions">
-                <a class="btn btn-primary btn-lg" href="<?= e(url('/app/')) ?>">Start designing free <?= icon('arrow') ?></a>
+                <a class="btn btn-primary btn-lg" href="<?= e(url('/app')) ?>">Start designing free <?= icon('arrow') ?></a>
                 <a class="btn btn-outline-light btn-lg" href="<?= e(url('/features')) ?>">Explore features</a>
             </div>
             <div class="hero-meta">
@@ -159,7 +159,7 @@ $faqs = [
         </div>
         <div class="gallery-grid">
             <?php foreach ($gallery as [$cat, $img, $name, $label]): ?>
-                <a class="gallery-item reveal" data-cat="<?= e($cat) ?>" href="<?= e(url('/app/')) ?>">
+                <a class="gallery-item reveal" data-cat="<?= e($cat) ?>" href="<?= e(url('/app')) ?>">
                     <img src="<?= e(url('/assets/img/gallery/' . $img)) ?>" alt="<?= e($name) ?> floor plan" loading="lazy" width="1000" height="1000">
                     <span class="gallery-overlay">
                         <span class="gallery-tag"><?= e($label) ?></span>
@@ -198,7 +198,7 @@ $faqs = [
             <h2>Design on any screen</h2>
             <p class="lead">Use the full app in your browser on a computer or tablet, or install it on your phone to design on site — even offline.</p>
             <div class="platform-cards">
-                <a class="platform-card" href="<?= e(url('/app/')) ?>">
+                <a class="platform-card" href="<?= e(url('/app')) ?>">
                     <?= icon('monitor') ?>
                     <span><strong>Web app</strong><small>Free · no ads · no install</small></span>
                 </a>

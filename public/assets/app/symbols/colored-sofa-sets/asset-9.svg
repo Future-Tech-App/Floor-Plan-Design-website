@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 538.68 229.75">
+  <g id="Furniture">
+    <g>
+      <g>
+        <rect fill="#d78b30" x="6.85" y="6.85" width="38.19" height="215.66"/>
+        <rect fill="#d78b30" x="51.61" y="50.04" width="214.41" height="11.19"/>
+        <rect fill="#d78b30" x="51.61" y="7.79" width="214.41" height="35.68"/>
+        <rect fill="#d78b30" x="51.61" y="67.88" width="214.41" height="154.31"/>
+        <rect fill="#d78b30" x="272.59" y="50.04" width="214.49" height="11.19"/>
+        <rect fill="#d78b30" x="272.59" y="7.79" width="214.49" height="35.68"/>
+        <rect fill="#d78b30" x="493.65" y="6.85" width="38.19" height="215.66"/>
+        <rect fill="#d78b30" x="272.59" y="67.88" width="214.49" height="154.31"/>
+      </g>
+      <path d="m494.63,229.35h44.05V0h-51.29l-.98.24H52.27v-.24H0v229.35h44.06v.4h450.57v-.4Zm-229.59-8.13H52.59V68.86h212.45v152.36Zm221.06,0h-212.53V68.86h212.53v152.36ZM265.04,60.26H52.59v-9.23h212.45v9.23Zm221.06,0h-212.53v-9.23h212.53v9.23Zm-221.06-17.76H52.59V8.77h212.45v33.73Zm221.06,0h-212.53V8.77h212.53v33.73Zm8.53-34.67h36.23v213.7h-36.23V7.83ZM7.83,7.83h36.24v213.7H7.83V7.83Z"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54.75 17.29">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #e0c7b1;
+      }
+
+      .cls-2 {
+        fill: #fff;
+      }
+
+      .cls-3 {
+        fill: #eee0d1;
+      }
+
+      .cls-4 {
+        fill: #203941;
+      }
+
+      .cls-5 {
+        fill: #bf5f3d;
+      }
+
+      .cls-6 {
+        fill: #0087b9;
+      }
+
+      .cls-7 {
+        fill: #994726;
+      }
+    </style>
+  </defs>
+  <g id="_">
+    <g id="Books">
+      <rect class="cls-5" width="54.75" height="17.29"/>
+      <g>
+        <rect class="cls-7" x="34.16" y=".4" width="18.65" height="16.03"/>
+        <rect class="cls-6" x="46.99" y=".4" width="5.81" height="16.03"/>
+        <rect class="cls-2" x="48.3" y=".4" width="3.19" height="14.82"/>
+      </g>
+      <g>
+        <rect class="cls-1" x="42.74" y=".43" width="4.2" height="14.52"/>
+        <rect class="cls-3" x="43.69" y=".43" width="2.31" height="13.65"/>
+      </g>
+      <rect class="cls-7" x="2.44" y=".22" width="21.63" height="12.5"/>
+      <g>
+        <rect class="cls-4" x="38.31" y=".47" width="4.45" height="14.47"/>
+        <rect class="cls-3" x="39.31" y=".47" width="2.44" height="13.55"/>
+      </g>
+      <rect class="cls-6" x="8.45" y=".22" width="21.63" height="12.5"/>
+    </g>
+  </g>
+</svg>

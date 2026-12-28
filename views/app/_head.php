@@ -1,20 +1,22 @@
-<?php /** Page banner for app pages. @var string $pageTitle  @var string|null $headLead */ ?>
 <?php
-// A different banner photo for each section of the web app (free Unsplash photos).
-$banners = [
-    'templates'   => 'interior/banner-plan.jpg',
-    'plans'       => 'banners/plans.jpg',
-    'calculators' => 'banners/calculators.jpg',
-    'ai'          => 'banners/ai.jpg',
-    'notes'       => 'banners/notes.jpg',
-    'about'       => 'interior/hero-dining.jpg',
-];
-$banner = $banners[$nav ?? ''] ?? 'interior/banner-lounge.jpg';
+/**
+ * Blueprint page header (Android: BlueprintPage.kt).
+ * @var string $pageTitle  @var string|null $headLead    line under the title
+ * @var array|null $headBack     [url, label]; the dashboard by default
+ * @var string|null $headActions trusted HTML on the right  @var string|null $headBottom trusted HTML under the title (tabs, picture)
+ */
+[$backUrl, $backLabel] = $headBack ?? [url('/app'), 'Back to the dashboard'];
 ?>
-<section class="page-head<?= !empty($headClass) ? ' ' . e($headClass) : '' ?>" style="background-image:url('<?= e(url('/assets/img/' . $banner)) ?>')">
+<section class="page-head bp">
     <div class="a-container">
-        <h1><?= e($pageTitle) ?></h1>
-        <p><a href="<?= e(url('/app')) ?>">Dashboard</a> &nbsp;/&nbsp; <?= e($pageTitle) ?></p>
-        <?php if (!empty($headLead)): ?><p style="margin-top:10px;max-width:640px;margin-left:auto;margin-right:auto"><?= e($headLead) ?></p><?php endif; ?>
+        <div class="ph-row">
+            <a class="ph-back" href="<?= e($backUrl) ?>" aria-label="<?= e($backLabel) ?>" title="<?= e($backLabel) ?>"><?= icon('chevron-left') ?></a>
+            <div class="ph-text">
+                <h1><?= e($pageTitle) ?></h1>
+                <?php if (!empty($headLead)): ?><p data-head-lead><?= e($headLead) ?></p><?php endif; ?>
+            </div>
+            <?php if (!empty($headActions)): ?><div class="ph-actions"><?= $headActions ?></div><?php endif; ?>
+        </div>
+        <?php if (!empty($headBottom)): ?><div class="ph-bottom"><?= $headBottom ?></div><?php endif; ?>
     </div>
 </section>
