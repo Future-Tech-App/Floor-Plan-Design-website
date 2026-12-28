@@ -16,9 +16,9 @@ return [
     // Path the site lives under. '' when the document root is /public at the domain root.
     'base_path'     => '',
 
-    // Store links (fill in the iOS link once the App Store listing is live)
+    // Store links (Admin → Site settings can override them)
     'android_url'   => 'https://play.google.com/store/apps/details?id=com.buildsmart.homedesigns',
-    'ios_url'       => '',
+    'ios_url'       => 'https://apps.apple.com/app/id6760694900',
 
     // Android package / iOS bundle id used by the version API
     'android_package' => 'com.buildsmart.homedesigns',

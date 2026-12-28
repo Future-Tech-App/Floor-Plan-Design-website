@@ -57,7 +57,7 @@ switch ($path) {
     case '/':
         render('pages/home', [
             'title'       => config('app_name') . ' — Floor Plans in Your Browser & on Your Phone',
-            'description' => 'Draw walls, add doors and furniture, preview in 3D and export 300 DPI PDFs — in your browser or with the Android and iOS apps.',
+            'description' => 'Draw walls, add doors and furniture, preview in 3D and export print-ready PDFs — in your browser or with the Android and iOS apps.',
             'canonical'   => '/',
             'page'        => 'home',
         ]);
@@ -115,7 +115,7 @@ switch ($path) {
     case '/premium':
         render('pages/premium', [
             'title'       => 'Premium Plans — ' . config('app_name'),
-            'description' => 'Floor Plan Premium: no ads, unlimited plans, all export formats and full AI tools. 1 Day Pass, Monthly, 6 Months, Yearly or Lifetime.',
+            'description' => 'Every design tool in Floor Plan Designer is free. Premium removes the ads from the Android and iOS apps: 1 Day Pass, Monthly, 6 Months, Yearly or Lifetime.',
             'canonical'   => '/premium',
             'page'        => 'premium',
         ]);

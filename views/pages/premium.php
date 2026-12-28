@@ -2,11 +2,12 @@
 $bannerTitle  = 'Floor Plan Premium';
 $bannerImage  = 'interior/banner-lounge.jpg';
 $bannerKicker = 'Premium';
-$bannerLead   = 'Everything you need to design like a pro — no ads, unlimited plans, every export format and full AI tools.';
+$bannerLead   = 'Every design tool is free. Premium removes the ads from the Android and iOS apps.';
 require ROOT_DIR . '/views/partials/page_banner.php';
 $plans = Pricing::plans();
-$perks = ['No ads, ever', 'Unlimited plans & projects', 'All export formats: PNG, PDF, SVG & more', 'Full AI generator & analyzer', 'Android & iOS'];
+$perks = ['No ads in the app', 'Every design tool included', 'Restore it on a new phone'];
 $faqs = [
+    ['What does Premium include?', 'It removes the ads from the Android and iOS apps. The design tools are free with or without Premium.'],
     ['How do I get Premium?', 'Install Floor Plan Designer on Android or iOS, open the menu and choose Premium. Pick a plan and pay through Google Play or the App Store.'],
     ['Can I cancel anytime?', 'Yes. The Monthly, 6 Months and Yearly plans renew automatically until you cancel. Cancel at least 24 hours before the end of the current period in Google Play or your Apple ID settings. The 1 Day Pass and Lifetime are single payments and don’t renew.'],
     ['I changed phones. How do I get Premium back?', 'Open Premium in the app and tap Restore, signed in with the same Google or Apple account you used to buy.'],
@@ -18,7 +19,7 @@ $faqs = [
         <div class="section-head reveal">
             <p class="kicker">Choose your plan</p>
             <h2>Pick the plan that suits you</h2>
-            <p class="muted">Every plan unlocks all Premium features. Pay through Google Play or the App Store.</p>
+            <p class="muted">Every plan removes the ads. Choose how long you want it for. Pay through Google Play or the App Store.</p>
         </div>
         <div class="price-grid price-grid-<?= count($plans) ?>">
             <?php foreach ($plans as $p): ?>

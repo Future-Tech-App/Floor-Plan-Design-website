@@ -1,7 +1,7 @@
 <?php /** @var array $site */
 $bannerTitle  = 'Download';
 $bannerImage  = 'interior/sofa-green.jpg';
-$bannerKicker = 'Latest version ' . $site['version'];
+$bannerKicker = 'Web, Android & iOS';
 $bannerLead   = 'Use Floor Plan Designer in your browser, or install it on Android and iOS.';
 require ROOT_DIR . '/views/partials/page_banner.php';
 ?>
@@ -26,7 +26,7 @@ require ROOT_DIR . '/views/partials/page_banner.php';
         <article class="card store-card reveal">
             <span class="card-icon"><?= icon('device') ?></span>
             <h2>iPhone &amp; iPad</h2>
-            <p>Requires iOS 15.0 or later. Works on iPhone and iPad, online or offline.</p>
+            <p>Works on iPhone and iPad, online or offline. The App Store shows which iOS version you need.</p>
             <?php if ($site['ios_url']): ?>
                 <a class="btn btn-dark" href="<?= e($site['ios_url']) ?>" target="_blank" rel="noopener">Download on the App Store <?= icon('arrow') ?></a>
             <?php else: ?>

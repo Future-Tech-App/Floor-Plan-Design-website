@@ -9,7 +9,7 @@ final class Pricing
 {
     /** The plans both apps sell: [name, unit after the price, days (null = forever), how it is billed]. */
     public const PLANS = [
-        'day'      => ['1 Day Pass', '24 hours', 1, '24-hour full access'],
+        'day'      => ['1 Day Pass', '24 hours', 1, '24 hours without ads'],
         'monthly'  => ['Monthly', 'month', 30, 'Renews every month'],
         'halfyear' => ['6 Months', '6 months', 182, 'Renews every 6 months'],
         'yearly'   => ['Yearly', 'year', 365, 'Renews every year'],
@@ -22,9 +22,9 @@ final class Pricing
         ['Floor plan editor, furniture library & 3D view', true, true],
         ['Construction, area & unit calculators', true, true],
         ['Plan templates', true, true],
-        ['Saved plans', 'Limited', 'Unlimited'],
-        ['Export', 'Basic', 'PNG, PDF, SVG & more'],
-        ['AI floor plan generator & analyzer', 'Limited', 'Full access'],
+        ['Unlimited saved plans', true, true],
+        ['Export', true, true],
+        ['AI floor plan generator & analyzer', true, true],
         ['Ads', 'With ads', 'No ads'],
         ['Platforms', 'Android & iOS', 'Android & iOS'],
     ];

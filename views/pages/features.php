@@ -13,7 +13,7 @@ $groups = [
         'items'  => [
             ['pencil', 'Wall tools', 'Straight walls, freehand drawing and a room tool that draws four walls at once. Wall thickness starts at 15 cm and is fully adjustable.'],
             ['home', 'Doors, windows, stairs & columns', 'Six door swing types and a window catalogue that cut openings in walls automatically.'],
-            ['layers', 'Templates, layers & undo', 'Start from 1, 2 or 3 bedroom templates, organize with layers and experiment freely with full undo/redo.'],
+            ['layers', 'Templates, layers & undo', 'Start from 1, 2 or 3 bedroom templates, experiment freely with full undo/redo, and organize with layers in the Android and iOS apps.'],
         ],
     ],
     [
@@ -23,7 +23,7 @@ $groups = [
         'items'  => [
             ['chair', 'Furniture library', 'Furniture, appliances, kitchens, bathrooms, electrical, HVAC, garden, pool and vehicles.'],
             ['cube', 'Interactive 3D', 'Isometric 3D with depth-sorted rendering, wall openings, textured floors and directional lighting.'],
-            ['layers', 'Multi-floor buildings', 'Design multi-storey buildings with independent floors and layer management.'],
+            ['layers', 'Multi-floor buildings', 'In the Android and iOS apps: design multi-storey buildings with independent floors and layer management.'],
         ],
     ],
     [
@@ -42,7 +42,7 @@ $groups = [
         'image'  => 'ill/share.png',
         'items'  => [
             ['sparkles', 'AI floor plan generator & analyzer', 'Describe a building to generate a layout, or upload a photo of a plan to detect its rooms.'],
-            ['download', '300 DPI PDF & image export', 'Title block, scale bar, north arrow and room schedule on A4, A3, Letter or Legal.'],
+            ['download', 'PDF, image & CAD export', 'The web app makes print-ready A4 PDFs with measurements and a scale bar, plus PNG, JPEG, SVG and DXF files.'],
             ['globe', '40+ languages', 'English, Urdu, Hindi, Arabic, Chinese, Spanish, French, German and many more.'],
         ],
     ],
@@ -78,21 +78,21 @@ $groups = [
     <div class="container narrow">
         <div class="section-head reveal">
             <p class="kicker">Compare</p>
-            <h2>Web, Free and Pro</h2>
+            <h2>Web, free apps and Premium</h2>
         </div>
         <div class="table-wrap reveal">
             <table class="compare">
-                <thead><tr><th>Feature</th><th>Web app</th><th>Mobile free</th><th>Mobile Pro</th></tr></thead>
+                <thead><tr><th>Feature</th><th>Web app</th><th>Mobile free</th><th>Mobile Premium</th></tr></thead>
                 <tbody>
                     <tr><td>Editor, furniture, 3D preview</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
                     <tr><td>AI floor plan generator &amp; analyzer</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
                     <tr><td>Construction, area &amp; unit calculators</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
                     <tr><td>Measure ruler, bubble level &amp; compass</td><td>—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>PDF &amp; image export</td><td>Downloads</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>PDF &amp; image export</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
                     <tr><td>Ad-free</td><td class="yes">✓</td><td>—</td><td class="yes">✓</td></tr>
                 </tbody>
             </table>
         </div>
-        <p class="muted small">The measure ruler, bubble level and compass use your phone's sensors and are in the Android and iOS apps only. Pro is available inside the mobile apps as a 1-day pass, monthly, 6-month, yearly or lifetime purchase.</p>
+        <p class="muted small">The measure ruler, bubble level and compass use your phone's sensors and are in the Android and iOS apps only. Premium removes the ads and is available inside the mobile apps as a 1-day pass, monthly, 6-month, yearly or lifetime purchase.</p>
     </div>
 </section>

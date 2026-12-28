@@ -1,26 +1,26 @@
 <?php /** @var array $site */
 $faqs = [
     'Getting started' => [
-        ['Is Floor Plan Designer free?', 'Yes. All design tools are free to use. Non-Pro users see ads; buying Pro inside the app removes them.'],
+        ['Is Floor Plan Designer free?', 'Yes. All design tools are free to use. The web app has no ads. The Android and iOS apps show ads; buying Premium in the app removes them.'],
         ['Do I need an account?', 'In the web app, you can draw and use every calculator without one. To save plans and notes, create a free account or sign in with Apple, Google or your email. In the Android and iOS apps an account is optional: continue as a guest or sign in. Either way your plans are saved on your device. Sign in to keep a backup in your account and open them on your other devices. Some app versions also send a backup copy of guests\' plans to our server; see our privacy policy.'],
-        ['Does it work offline?', 'Yes. The editor, 3D preview, calculators and export all work without internet. Only the optional AI features and ads need a connection.'],
-        ['Can I use it on a computer?', 'Yes. Open floorplandesigner.app/app in any modern browser for the same tools — free and without ads. Sign in to save your plans to your account, so they open in any browser you sign in to. Exports are downloaded to your Downloads folder.'],
-        ['Will my web plans appear on my phone?', 'Not automatically: web plans are saved to your account and appear in any browser you sign in to, while mobile app plans stay on your device. Use Share on a saved plan to download its file.'],
+        ['Does it work offline?', 'The Android and iOS apps do: the editor, 3D preview, calculators and export work without internet. AI features, ads, signing in and backups need a connection. The web app needs internet.'],
+        ['Can I use it on a computer?', 'Yes. Open floorplandesigner.app/app in any modern browser to draw, furnish, view in 3D and export — free and without ads. Sign in to save your plans to your account, so they open in any browser you sign in to. Exports are downloaded to your Downloads folder.'],
+        ['Will my web plans appear on my phone?', 'Not yet: web plans are saved to your account and open in any browser you sign in to. The other way works: sign in to the app and the web app with the same account, with “Sync my plans” on in a newer version of the app, and your app plans appear under My Plans. Changes you make there are saved as a separate web copy.'],
         ['Can I start from a template?', 'Yes. Pick a one, two or three bedroom apartment template from the home screen and edit it like any other plan.'],
     ],
     'Editor' => [
         ['How do I change wall thickness?', 'Select a wall and adjust its thickness in the properties panel. New walls start at 15 cm.'],
         ['How do I add a door or window?', 'Choose a door or window from the library and drop it onto a wall — it snaps into place and cuts the opening for you.'],
         ['Which units are supported?', 'Feet, meters, centimetres, inches and millimetres. Switch between metric and imperial in Settings.'],
-        ['Can I design more than one floor?', 'Yes. Add floors from the floors menu; each floor has its own layers.'],
+        ['Can I design more than one floor?', 'In the Android and iOS apps, yes: add floors from the floors menu; each floor has its own layers. The web app has one floor per plan.'],
     ],
     'Export & data' => [
-        ['How do I export my plan?', 'Open the plan, tap Export and choose PDF or image. Exports are rendered at 300 DPI.'],
-        ['Where are my plans stored?', 'On your device only. Uninstalling the app or clearing its data deletes them, so export anything you want to keep.'],
-        ['How do I move plans to a new phone?', 'Export your plans as PDF or image and share them to the new device or cloud storage.'],
+        ['How do I export my plan?', 'Open the plan and choose Export. The web app makes PDF (A4), PNG, JPEG, SVG and DXF files for CAD programs, free and without signing in. In the apps, pick one of the formats shown.'],
+        ['Where are my plans stored?', 'In the web app: in your account when you are signed in; otherwise only in the open tab. In the Android and iOS apps: on your device, and also in your account if you sign in and keep “Sync my plans” on (newer app versions). As a guest in the app, uninstalling it or clearing its data deletes your plans, so export anything you want to keep.'],
+        ['How do I move plans to a new phone?', 'Sign in to the app on your old phone with “Sync my plans” on, then sign in with the same account on the new one. This needs a newer app version and works between two Android phones or between two iPhones. A PDF or image keeps a picture of the plan, but you can’t edit it.'],
     ],
     'Purchases' => [
-        ['What does Pro include?', 'Pro removes ads. It is available as a 1-day pass, monthly, 6-month, yearly or lifetime purchase.'],
+        ['What does Premium include?', 'Premium removes the ads from the Android and iOS apps. It is available as a 1-day pass, monthly, 6-month, yearly or lifetime purchase.'],
         ['How do I restore a purchase?', 'Open Settings and tap Restore purchases while signed in to the same store account you bought with.'],
         ['How do I request a refund?', 'Refunds are handled by Google Play or Apple. Request one from your store\'s purchase history.'],
     ],
@@ -64,7 +64,7 @@ $total = array_sum(array_map('count', $faqs));
     <div class="container narrow center reveal">
         <p class="kicker">We're here to help</p>
         <h2>Still need help?</h2>
-        <p class="lead">Send us a message and include your device and app version (<?= e($site['version']) ?> is the latest).</p>
+        <p class="lead">Send us a message and include your device and app version.</p>
         <div class="cta-row" style="justify-content:center">
             <a class="btn" href="<?= e(url('/contact?subject=Support')) ?>">Contact support</a>
             <a class="btn btn-ghost" href="<?= e(url('/contact?subject=Bug%20report')) ?>">Report a bug</a>

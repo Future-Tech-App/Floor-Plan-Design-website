@@ -10,7 +10,7 @@ $services = [   // icon, title, text, photo (public/assets/img, free Unsplash ph
     ['cube', '3D visualization', 'Isometric 3D with textured floors, lighting, wall openings and walk mode.', 'tools/3d.jpg'],
     ['sparkles', 'AI floor plans', 'Describe a house or office and get a complete layout — or let AI read a photo of an existing plan.', 'tools/ai.jpg'],
     ['calculator', 'Construction calculator', 'Estimate bricks, blocks, concrete, plaster, paint, steel, tiles and labor costs.', 'tools/construction.jpg'],
-    ['download', '300 DPI export', 'Print-ready PDFs with title block, scale bar, north arrow and room schedule, or high-res images.', 'tools/export.jpg'],
+    ['download', 'Print & CAD export', 'Print-ready PDFs with measurements and a scale bar, images, and SVG or DXF files from the web app.', 'tools/export.jpg'],
 ];
 $gallery = [
     ['1bed', '1bed-1.jpg', 'One-bedroom apartment', '1 Bedroom'],
@@ -24,12 +24,12 @@ $steps = [
     ['Start a project', 'Begin from scratch or pick a 1, 2 or 3 bedroom template.', 'tools/plans.jpg'],
     ['Draw & furnish', 'Sketch walls, snap in doors and windows, drop in furniture.', 'interior/dining-green.jpg'],
     ['Check it in 3D', 'Rotate and walk through the model to feel the space.', 'interior/kitchen-wood.jpg'],
-    ['Export & share', 'Save a 300 DPI PDF or image and send it to anyone.', 'tools/analyzer.jpg'],
+    ['Export & share', 'Save a PDF or image and send it to anyone.', 'tools/analyzer.jpg'],
 ];
 $faqs = [
-    ['Is Floor Plan Designer free?', 'Yes. The web app is free with no ads. The mobile apps are free too; Pro removes their ads.'],
+    ['Is Floor Plan Designer free?', 'Yes. The web app is free with no ads. The mobile apps are free too; Premium removes their ads.'],
     ['Do I need to install anything?', 'No. Open the web app in Chrome, Edge, Safari or Firefox. Android and iOS apps are available if you prefer.'],
-    ['Can I print my plans?', 'Yes. Export a 300 DPI PDF in A4, A3, Letter or Legal with measurements, scale bar and room schedule.'],
+    ['Can I print my plans?', 'Yes. The web app exports a print-ready A4 PDF with measurements and a scale bar.'],
 ];
 ?>
 <section class="hero">
@@ -100,8 +100,8 @@ $faqs = [
             <h2>Professional floor plans, <span class="accent-text">without the learning curve</span></h2>
             <p class="lead">Floor Plan Designer puts architect-grade tools in a simple, touch-friendly app. Whether you're planning a renovation, furnishing a new apartment or sketching a building for a client, you can go from idea to printable plan in minutes.</p>
             <ul class="check-list">
-                <li><?= icon('check') ?>Accurate measurements in feet, meters, cm, inches or mm</li>
-                <li><?= icon('check') ?>Multi-floor buildings with independent layers</li>
+                <li><?= icon('check') ?>Accurate measurements in metric or imperial units</li>
+                <li><?= icon('check') ?>Multi-floor buildings with layers in the phone apps</li>
                 <li><?= icon('check') ?>Plans saved to your free account — open them on any computer</li>
             </ul>
             <div class="about-actions">
@@ -138,7 +138,7 @@ $faqs = [
     <div class="container stats-grid">
         <div class="stat"><strong data-count="9" data-suffix="+">9+</strong><span>Design &amp; measuring tools</span></div>
         <div class="stat"><strong data-count="40" data-suffix="+">40+</strong><span>Languages</span></div>
-        <div class="stat"><strong data-count="300">300</strong><span>DPI print export</span></div>
+        <div class="stat"><strong data-count="680" data-suffix="+">680+</strong><span>Furniture pictures &amp; symbols</span></div>
         <div class="stat"><strong data-count="3">3</strong><span>Platforms: Web, Android, iOS</span></div>
     </div>
 </section>
@@ -210,7 +210,7 @@ $faqs = [
                 <?php endif; ?>
                 <a class="platform-card" href="<?= e($site['ios_url'] ?: url('/download')) ?>"<?= $site['ios_url'] ? ' target="_blank" rel="noopener"' : '' ?>>
                     <?= icon('device') ?>
-                    <span><strong>iPhone &amp; iPad</strong><small>iOS 15 or later</small></span>
+                    <span><strong>iPhone &amp; iPad</strong><small>Get it on the App Store</small></span>
                 </a>
             </div>
         </div>
